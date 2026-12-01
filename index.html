@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التسجيل الإلكتروني | أكاديمية السَّبَّاق لتعليم القرآن الكريم</title>
+<meta name="description" content="سجّل في حلقات تحفيظ القرآن الكريم عن بُعد مع أكاديمية السَّبَّاق.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --olive:#5C6B3C; --olive-dark:#39431F; --olive-light:#7C8B57;
+  --gold:#C9A227; --cream:#FAF8F3; --white:#ffffff;
+  --ink:#1E2417; --muted:#6E7466; --line:#E6E2D8;
+  --ok:#2E7D4F; --err:#B3261E; --radius:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:var(--ink); line-height:1.75;
+  background:
+    radial-gradient(1100px 520px at 92% -8%, rgba(201,162,39,.10), transparent 60%),
+    radial-gradient(900px 480px at -5% 0%, rgba(92,107,60,.12), transparent 55%),
+    var(--cream);
+  -webkit-font-smoothing:antialiased;
+}
+.container{width:min(1080px,92%);margin-inline:auto}
+.hidden{display:none !important}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(250,248,243,.88);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(145deg,var(--olive),var(--olive-dark));
+  color:#fff;display:grid;place-items:center;
+  font-family:'Amiri',serif;font-size:25px;line-height:1;
+  box-shadow:0 8px 20px rgba(92,107,60,.28);
+}
+.brand-text strong{display:block;font-family:'Amiri',serif;font-size:19px;line-height:1.25}
+.brand-text span{display:block;font-size:12.5px;color:var(--muted)}
+.topbar-badge{
+  padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;
+  background:rgba(201,162,39,.15);color:#7a5f10;
+  border:1px solid rgba(201,162,39,.35);white-space:nowrap;
+}
+
+/* Hero */
+.hero{padding:54px 0 26px;text-align:center}
+.eyebrow{
+  display:inline-block;padding:6px 18px;border-radius:999px;
+  background:rgba(92,107,60,.10);color:var(--olive-dark);
+  font-size:13px;font-weight:700;
+}
+.hero h1{
+  font-family:'Amiri',serif;font-size:clamp(28px,4.6vw,46px);
+  margin:16px 0 10px;line-height:1.35;color:var(--ink);
+}
+.hero h1 em{font-style:normal;color:var(--olive)}
+.hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:16px}
+
+/* Card */
+.card{
+  background:var(--white);border:1px solid var(--line);border-radius:26px;
+  box-shadow:0 20px 55px rgba(30,36,23,.075);
+  padding:clamp(18px,3.2vw,40px);margin:26px 0 70px;
+}
+
+/* Stepper */
+.stepper{display:flex;align-items:flex-start;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:22px}
+.step-dot{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:62px;opacity:.42;transition:.25s}
+.step-dot.active,.step-dot.done{opacity:1}
+.dot{
+  width:32px;height:32px;border-radius:50%;background:#EFEBE1;color:var(--muted);
+  display:grid;place-items:center;font-weight:800;font-size:13px;
+  border:2px solid transparent;transition:.25s;
+}
+.step-dot.active .dot{background:var(--olive);color:#fff;box-shadow:0 0 0 4px rgba(92,107,60,.16)}
+.step-dot.done .dot{background:#fff;color:var(--olive);border-color:var(--olive)}
+.dot-label{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.step-dot.active .dot-label{color:var(--olive-dark);font-weight:800}
+
+.progress{height:6px;background:#EFEBE1;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.progress span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--olive),var(--olive-light));transition:width .35s ease}
+.progress-text{text-align:center;font-size:13px;color:var(--muted);margin-bottom:24px;font-weight:500}
+
+/* Steps */
+.step{animation:fade .32s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step-title{font-family:'Amiri',serif;font-size:25px;margin:0 0 6px;color:var(--olive-dark)}
+.step-sub{margin:0 0 22px;color:var(--muted);font-size:14.5px}
+
+/* Choice cards */
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.choice-card{
+  position:relative;display:flex;flex-direction:column;gap:6px;
+  padding:22px 22px 20px;border:1.6px solid var(--line);border-radius:var(--radius);
+  cursor:pointer;background:#fff;transition:.22s;
+}
+.choice-card:hover{border-color:var(--olive-light);transform:translateY(-2px);box-shadow:0 12px 26px rgba(92,107,60,.10)}
+.choice-card input{position:absolute;opacity:0;pointer-events:none}
+.choice-card.selected{
+  border-color:var(--olive);
+  background:linear-gradient(180deg,rgba(92,107,60,.07),rgba(92,107,60,.02));
+  box-shadow:0 14px 30px rgba(92,107,60,.14);
+}
+.choice-icon{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(92,107,60,.10);color:var(--olive);margin-bottom:4px;
+}
+.choice-card.selected .choice-icon{background:var(--olive);color:#fff}
+.choice-icon svg{width:22px;height:22px}
+.choice-title{font-weight:800;font-size:16.5px;color:var(--ink)}
+.choice-desc{font-size:13.5px;color:var(--muted);line-height:1.6}
+.choice-check{
+  position:absolute;top:18px;inset-inline-end:18px;
+  width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+  display:grid;place-items:center;transition:.2s;
+}
+.choice-card.selected .choice-check{border-color:var(--olive);background:var(--olive)}
+.choice-card.selected .choice-check::after{content:'✓';color:#fff;font-size:12px;font-weight:900;line-height:1}
+
+/* Mini cards (packages/times) */
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.mini-card{
+  position:relative;padding:16px 12px;border:1.6px solid var(--line);border-radius:14px;
+  cursor:pointer;text-align:center;background:#fff;transition:.2s;
+}
+.mini-card:hover{border-color:var(--olive-light)}
+.mini-card.selected{border-color:var(--olive);background:rgba(92,107,60,.07);box-shadow:0 8px 20px rgba(92,107,60,.10)}
+.mini-card input{position:absolute;opacity:0;pointer-events:none}
+.mini-title{display:block;font-weight:800;font-size:15px}
+.mini-price{display:block;font-size:13px;color:var(--olive);font-weight:700;margin-top:2px}
+.empty-hint{
+  padding:18px;border:1.6px dashed var(--line);border-radius:14px;
+  text-align:center;color:var(--muted);font-size:14px;background:#FCFBF8;
+}
+
+/* Fields */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid .full{grid-column:1 / -1}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:#3A412F}
+.req{color:var(--err)}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border:1.6px solid var(--line);border-radius:12px;
+  background:#fff;font-family:inherit;font-size:15px;color:var(--ink);
+  transition:.18s;appearance:none;
+}
+.field textarea{min-height:96px;resize:vertical;line-height:1.7}
+.field select{
+  background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E7466' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 14px center;background-size:17px;padding-left:40px;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--olive);box-shadow:0 0 0 3.5px rgba(92,107,60,.13);
+}
+.field.error input,.field.error select,.field.error textarea{
+  border-color:var(--err);background:#FFF8F7;
+}
+.err-msg{display:none;color:var(--err);font-size:12.5px;margin-top:5px;font-weight:600}
+.field.error .err-msg{display:block}
+.hint{display:block;font-size:12.5px;color:var(--muted);margin-top:5px}
+.group-label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#3A412F}
+
+/* Terms */
+.terms{
+  background:var(--cream);border:1.6px dashed var(--line);
+  border-radius:16px;padding:16px 20px;margin:6px 0 18px;
+}
+.terms ul{margin:0;padding-inline-start:20px}
+.terms li{font-size:14.5px;margin-bottom:7px;color:#3A412F}
+.terms li:last-child{margin-bottom:0}
+
+/* Summary */
+.summary{
+  background:rgba(92,107,60,.055);border:1px solid rgba(92,107,60,.18);
+  border-radius:16px;padding:16px 20px;margin:20px 0;
+}
+.summary h4{margin:0 0 10px;font-size:15px;color:var(--olive-dark);font-weight:800}
+.summary dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:14px}
+.summary dt{color:var(--muted);white-space:nowrap}
+.summary dd{margin:0;font-weight:700;color:var(--ink)}
+
+/* Payment notice */
+.payment-notice{
+  background:linear-gradient(135deg,rgba(201,162,39,.15),rgba(201,162,39,.05));
+  border:1.6px solid rgba(201,162,39,.45);
+  border-radius:16px;padding:16px 20px;margin:20px 0;
+}
+.payment-notice h4{margin:0 0 8px;font-size:15px;color:#7a5f10;font-weight:900}
+.payment-notice p{margin:0;font-size:14px;color:#5a4400;line-height:1.7}
+
+/* Buttons */
+.nav{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-top:28px;padding-top:22px;border-top:1px solid var(--line);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 28px;border-radius:12px;border:0;
+  font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  transition:.2s;line-height:1.4;
+}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--olive);color:#fff;box-shadow:0 10px 24px rgba(92,107,60,.25)}
+.btn-primary:hover:not(:disabled){background:var(--olive-dark);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--olive-dark);border:1.6px solid var(--line)}
+.btn-ghost:hover:not(:disabled){border-color:var(--olive);background:rgba(92,107,60,.06)}
+.btn svg{width:18px;height:18px}
+.spinner{
+  width:17px;height:17px;border:2.5px solid rgba(255,255,255,.35);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Success */
+.success{text-align:center;padding:46px 16px 30px}
+.success .tick{
+  width:84px;height:84px;border-radius:50%;background:rgba(46,125,79,.12);
+  display:grid;place-items:center;margin:0 auto 20px;color:var(--ok);
+}
+.success .tick svg{width:40px;height:40px}
+.success h2{font-family:'Amiri',serif;font-size:27px;margin:0 0 10px;color:var(--olive-dark)}
+.success p{color:var(--muted);max-width:560px;margin:0 auto 8px;font-size:15px}
+.success .req-id{
+  display:inline-block;margin-top:16px;padding:10px 22px;border-radius:12px;
+  background:rgba(92,107,60,.08);border:1px solid rgba(92,107,60,.2);
+  font-weight:800;color:var(--olive-dark);letter-spacing:.5px;
+}
+.success .next-step{
+  background:linear-gradient(135deg,rgba(201,162,39,.15),rgba(201,162,39,.05));
+  border:1.6px solid rgba(201,162,39,.45);
+  border-radius:16px;padding:18px 22px;margin:24px auto 0;
+  max-width:560px;text-align:right;
+}
+.success .next-step h3{margin:0 0 10px;font-size:16px;color:#7a5f10;font-weight:900}
+.success .next-step ol{margin:0;padding-inline-start:22px;font-size:14px;color:#5a4400;line-height:1.9}
+
+/* Enhancements */
+.choice-card:focus-within,.mini-card:focus-within{outline:2.5px solid rgba(92,107,60,.45);outline-offset:2px}
+.step-dot.done{cursor:pointer}
+.step-dot.done:hover .dot{background:rgba(92,107,60,.10)}
+#nextBtn,#submitBtn{margin-inline-start:auto}
+.summary dl{grid-template-columns:minmax(90px,auto) 1fr}
+.summary dd{word-break:break-word}
+.summary-group{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;
+  margin-top:8px;padding-top:8px;border-top:1px dashed rgba(92,107,60,.22);font-weight:800;color:var(--olive-dark);font-size:13.5px}
+.summary-group:first-child{margin-top:0;padding-top:0;border-top:0}
+.edit-link{background:none;border:0;padding:0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--olive);cursor:pointer;text-decoration:underline}
+.draft-note{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(92,107,60,.06);border:1px solid rgba(92,107,60,.18);border-radius:12px;
+  padding:10px 14px;margin-bottom:18px;font-size:13.5px;color:var(--olive-dark)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+  background:var(--err);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.18);transition:.3s;z-index:100;max-width:92%;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:520px){
+  .btn{padding:12px 18px}
+  .dot-label{font-size:10.5px}
+  .step-dot{min-width:54px}
+  .topbar-badge{display:none}
+  .summary dl{grid-template-columns:1fr}
+  .summary dt{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+
+/* Footer */
+.footer{text-align:center;padding:0 0 46px;color:var(--muted);font-size:13px}
+.footer strong{color:var(--olive-dark)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">س</div>
+      <div class="brand-text">
+        <strong>أكاديمية السَّبَّاق</strong>
+        <span>لتعليم القرآن الكريم</span>
+      </div>
+    </div>
+    <div class="topbar-badge">📖 حلقات القرآن</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">التسجيل الإلكتروني</span>
+    <h1>رحلتك مع القرآن <em>تبدأ من هنا</em></h1>
+    <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد. املأ البيانات، وسيتواصل معك فريق شؤون الطلاب لتأكيد التسجيل بعد السداد.</p>
+  </div>
+</section>
+
+<main class="container">
+  <div class="card" id="regCard">
+
+    <div id="formArea">
+      <div class="stepper" id="stepper"></div>
+      <div class="progress"><span id="progressFill"></span></div>
+      <div class="progress-text" id="progressText">الخطوة 1 من 5</div>
+      <div class="draft-note hidden" id="draftNote"><span>📝 تم استعادة البيانات التي أدخلتها سابقًا.</span><button type="button" class="edit-link" id="clearDraft">بدء طلب جديد</button></div>
+
+      <form id="regForm" novalidate>
+
+        <!-- ============ STEP 1: بيانات ولي الأمر ============ -->
+        <section class="step" data-step="1">
+          <h2 class="step-title">بيانات ولي الأمر</h2>
+          <p class="step-sub">نرجو إدخال بيانات تواصل صحيحة حتى يتمكن فريق شؤون الطلاب من متابعة الطلب.</p>
+
+          <div class="grid">
+            <div class="field full">
+              <label for="parentName">اسم ولي الأمر رباعيًا <span class="req">*</span></label>
+              <input id="parentName" name="parentName" type="text" placeholder="مثال: محمد أحمد علي حسن" required>
+            </div>
+
+            <div class="field">
+              <label for="relation">صلة القرابة بالطالب <span class="req">*</span></label>
+              <select id="relation" name="relation" required>
+                <option value="" disabled selected>اختر</option>
+                <option>الأب</option>
+                <option>الأم</option>
+                <option>ولي أمر آخر</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="parentPhone">رقم هاتف ولي الأمر الأساسي <span class="req">*</span></label>
+              <input id="parentPhone" name="parentPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required>
+            </div>
+
+            <div class="field">
+              <label for="parentWhatsapp">رقم واتساب</label>
+              <input id="parentWhatsapp" name="parentWhatsapp" type="tel" inputmode="tel" placeholder="اتركه فارغًا إن كان نفس الرقم">
+              <small class="hint">اتركه فارغًا إن كان رقم الواتساب هو نفسه الرقم الأساسي.</small>
+            </div>
+
+            <div class="field">
+              <label for="parentEmail">البريد الإلكتروني</label>
+              <input id="parentEmail" name="parentEmail" type="email" placeholder="name@example.com">
+              <small class="hint">اختياري — يُستخدم لإرسال تفاصيل السداد والتأكيد.</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ STEP 2: بيانات الطالب ============ -->
+        <section class="step hidden" data-step="2">
+          <h2 class="step-title">بيانات الطالب</h2>
+          <p class="step-sub">يرجى إدخال بيانات الطالب بدقة لاستكمال إجراءات التسجيل.</p>
+
+          <div class="grid">
+            <div class="field full">
+              <label for="studentName">اسم الطالب رباعيًا <span class="req">*</span></label>
+              <input id="studentName" name="studentName" type="text" placeholder="مثال: عبد الرحمن محمد أحمد علي" required>
+            </div>
+
+            <div class="field">
+              <span class="group-label">النوع <span class="req">*</span></span>
+              <div class="choice-grid" style="grid-template-columns:1fr 1fr">
+                <label class="choice-card" style="padding:16px">
+                  <input type="radio" name="gender" value="ذكر" required>
+                  <span class="choice-check"></span>
+                  <span class="choice-title" style="font-size:15px">ذكر</span>
+                </label>
+                <label class="choice-card" style="padding:16px">
+                  <input type="radio" name="gender" value="أنثى" required>
+                  <span class="choice-check"></span>
+                  <span class="choice-title" style="font-size:15px">أنثى</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dob">تاريخ ميلاد الطالب <span class="req">*</span></label>
+              <input id="dob" name="dob" type="date" required>
+            </div>
+
+            <div class="field">
+              <label for="governorate">المحافظة <span class="req">*</span></label>
+              <select id="governorate" name="governorate" required>
+                <option value="" disabled selected>اختر المحافظة</option>
+                <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option>
+                <option>القليوبية</option><option>الشرقية</option><option>الدقهلية</option>
+                <option>الغربية</option><option>المنوفية</option><option>البحيرة</option>
+                <option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option>
+                <option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option>
+                <option>جنوب سيناء</option><option>الفيوم</option><option>بني سويف</option>
+                <option>المنيا</option><option>أسيوط</option><option>سوهاج</option>
+                <option>قنا</option><option>الأقصر</option><option>أسوان</option>
+                <option>البحر الأحمر</option><option>الوادي الجديد</option><option>مطروح</option>
+                <option>خارج مصر</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="city">المدينة / المركز <span class="req">*</span></label>
+              <input id="city" name="city" type="text" placeholder="مثال: مدينة نصر" required>
+            </div>
+
+            <div class="field">
+              <label for="address">العنوان التفصيلي</label>
+              <input id="address" name="address" type="text" placeholder="اختياري">
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ STEP 3: المستوى القرآني ============ -->
+        <section class="step hidden" data-step="3">
+          <h2 class="step-title">المستوى الحالي للطالب</h2>
+          <p class="step-sub">تساعدنا هذه البيانات على تحديد المستوى المناسب والمجموعة الملائمة للطالب.</p>
+
+          <div class="grid">
+            <div class="field">
+              <label for="grade">المرحلة الدراسية الحالية <span class="req">*</span></label>
+              <select id="grade" name="grade" required>
+                <option value="" disabled selected>اختر</option>
+                <option>لم يلتحق بالتعليم بعد</option>
+                <option>رياض الأطفال</option>
+                <option>المرحلة الابتدائية</option>
+                <option>المرحلة الإعدادية</option>
+                <option>المرحلة الثانوية</option>
+                <option>المرحلة الجامعية</option>
+                <option>أخرى</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="previousCircles">هل سبق للطالب الالتحاق بحلقات تحفيظ؟ <span class="req">*</span></label>
+              <select id="previousCircles" name="previousCircles" required>
+                <option value="" disabled selected>اختر</option>
+                <option>نعم</option>
+                <option>لا</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="memorization">مقدار الحفظ الحالي <span class="req">*</span></label>
+              <select id="memorization" name="memorization" required>
+                <option value="" disabled selected>اختر</option>
+                <option>لم يحفظ بعد</option>
+                <option>أقل من جزء</option>
+                <option>من جزء إلى 5 أجزاء</option>
+                <option>من 6 إلى 10 أجزاء</option>
+                <option>من 11 إلى 15 جزءًا</option>
+                <option>من 16 إلى 20 جزءًا</option>
+                <option>من 21 إلى 25 جزءًا</option>
+                <option>من 26 إلى 30 جزءًا</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="arabicReading">هل يتقن الطالب قراءة اللغة العربية؟ <span class="req">*</span></label>
+              <select id="arabicReading" name="arabicReading" required>
+                <option value="" disabled selected>اختر</option>
+                <option>نعم</option>
+                <option>إلى حد ما</option>
+                <option>لا</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="tajweed">هل لديه معرفة سابقة بأحكام التجويد؟</label>
+              <select id="tajweed" name="tajweed">
+                <option value="" disabled selected>اختر</option>
+                <option>نعم</option>
+                <option>بعض الأحكام</option>
+                <option>لا</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="notes">ملاحظات تساعدنا على فهم احتياجات الطالب</label>
+              <textarea id="notes" name="notes" placeholder="اختياري"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ STEP 4: الباقة والمواعيد ============ -->
+        <section class="step hidden" data-step="4">
+          <h2 class="step-title">نظام الاشتراك</h2>
+          <p class="step-sub">اختر مكان الإقامة أولًا، ثم حدد الباقة والمواعيد المناسبة لكم.</p>
+
+          <div class="field">
+            <span class="group-label">مكان الإقامة <span class="req">*</span></span>
+            <div class="choice-grid" style="grid-template-columns:1fr 1fr">
+              <label class="choice-card" style="padding:18px">
+                <input type="radio" name="residence" value="داخل مصر" required>
+                <span class="choice-check"></span>
+                <span class="choice-title" style="font-size:15.5px">داخل مصر 🇪🇬</span>
+              </label>
+              <label class="choice-card" style="padding:18px">
+                <input type="radio" name="residence" value="خارج مصر" required>
+                <span class="choice-check"></span>
+                <span class="choice-title" style="font-size:15.5px">خارج مصر 🌍</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:22px">
+            <span class="group-label">الباقة التي ترغبون في الاشتراك بها <span class="req">*</span></span>
+            <div id="packageList"><div class="empty-hint">يرجى اختيار مكان الإقامة لعرض الباقات المتاحة.</div></div>
+          </div>
+
+          <div class="field" style="margin-top:22px">
+            <span class="group-label">المواعيد المناسبة للحلقات <span class="req">*</span></span>
+            <div id="timeList"><div class="empty-hint">يرجى اختيار مكان الإقامة لعرض المواعيد المتاحة.</div></div>
+          </div>
+
+          <div class="field" style="margin-top:22px">
+            <label for="otherTimes">هل لديكم أيام أو أوقات لا تناسبكم؟</label>
+            <textarea id="otherTimes" name="otherTimes" placeholder="اختياري — اذكر ما لا يناسبكم وسنراعيه عند تحديد الموعد."></textarea>
+            <small class="hint">المواعيد المذكورة تفضيلات أولية، ويؤكد فريق شؤون الطلاب الموعد النهائي بعد مراجعة الجدول المتاح.</small>
+          </div>
+        </section>
+
+        <!-- ============ STEP 5: الضوابط والإرسال ============ -->
+        <section class="step hidden" data-step="5">
+          <h2 class="step-title">قبل بدء الرحلة التعليمية</h2>
+          <p class="step-sub">حرصًا على جودة العملية التعليمية، نرجو الاطلاع على الضوابط التالية والموافقة عليها.</p>
+
+          <div class="terms">
+            <ul>
+              <li>توفير اتصال إنترنت مناسب ومستقر أثناء الحلقة.</li>
+              <li>توفير مكان هادئ ومناسب للطالب أثناء تواجده في الحلقة.</li>
+              <li>الالتزام بالاستعداد للحلقة والوضوء قبلها.</li>
+              <li>استخدام جهاز مناسب للحلقة، ويُفضّل تخصيصه بعيدًا عن الألعاب والمشتتات.</li>
+              <li>الالتزام بمراجعة الدروس السابقة بين الحصص.</li>
+              <li>تشجيع الطالب على المشاركة والتفاعل في الحلقات.</li>
+              <li>متابعة ولي الأمر لمستوى الطالب من خلال تقارير المتابعة الدورية.</li>
+              <li>إمكانية التواصل مع الإدارة عند وجود مشكلة تعليمية أو تربوية.</li>
+              <li>الالتزام بسداد قيمة الاشتراك وفق آلية الدفع المعتمدة.</li>
+            </ul>
+          </div>
+
+          <div class="summary" id="summaryBox"></div>
+
+          <div class="payment-notice">
+            <h4>💰 خطوات التفعيل بعد الإرسال</h4>
+            <p>
+              سيتم استلام طلبك كـ <b>«بانتظار السداد»</b>. ستصلك رسالة بطرق السداد على بريدك الإلكتروني (لو أدخلته).
+              بعد سداد الاشتراك، سيتم تفعيل التسجيل وإرسال تفاصيل الحلقة.
+            </p>
+          </div>
+
+          <div class="field">
+            <label class="choice-card" style="padding:16px 18px;flex-direction:row;align-items:center;gap:10px">
+              <input type="checkbox" name="agree" value="أوافق" required style="position:static;opacity:1;width:20px;height:20px;accent-color:#5C6B3C;pointer-events:auto">
+              <span style="font-size:14.5px;font-weight:700">أقر بالاطلاع على ضوابط الحلقات وأوافق عليها، وأرغب في إرسال طلب التسجيل.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 🛡️ Honeypot + Time check -->
+        <div style="position:absolute;left:-9999px" aria-hidden="true">
+          <input type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <input type="hidden" name="formStartTime" id="formStartTime" value="">
+
+        <!-- Nav -->
+        <div class="nav" id="navBar">
+          <button type="button" class="btn btn-ghost" id="prevBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            السابق
+          </button>
+          <button type="button" class="btn btn-primary" id="nextBtn">
+            التالي
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="btn btn-primary hidden" id="submitBtn">
+            إرسال الطلب
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success hidden" id="successArea">
+      <div class="tick">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2>تم استلام طلبكم بنجاح</h2>
+      <p>شكرًا لثقتكم بأكاديمية السَّبَّاق. تم حفظ طلبكم، وسيتواصل معكم فريق شؤون الطلاب قريبًا.</p>
+      <p style="color:var(--gold);font-weight:800;font-size:15.5px;margin-top:12px">
+        ⏳ حالة الطلب: بانتظار السداد
+      </p>
+      <div class="req-id" id="requestIdBox"></div>
+
+      <div class="next-step">
+        <h3>📋 خطوات التفعيل</h3>
+        <ol>
+          <li>ستصلك رسالة على بريدك الإلكتروني فيها طرق السداد (إن أدخلت البريد).</li>
+          <li>حوّل قيمة الاشتراك عبر إنستا باي أو فودافون كاش.</li>
+          <li>أرسل صورة التحويل على نفس البريد.</li>
+          <li>سيتم تفعيل حسابكم خلال 24 ساعة، وستصلكم تفاصيل الحلقة.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="alert"></div>
+
+<footer class="footer">
+  <div class="container">
+    <strong>أكاديمية السَّبَّاق لتعليم القرآن الكريم</strong> — جميع الحقوق محفوظة
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ⚙️ الإعدادات — ✏️ عدّل ENDPOINT هنا بعد Deploy Code.gs
+   ═══════════════════════════════════════════════════════════════ */
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbztlOwjbuxpOaDorLcnQR_hAmH4Jha4dQjhv9h5nw1Qk_dGuJ76UTFOtVRWmDIr8Agd/exec';
+
+/* ──────────────── بيانات ثابتة ──────────────── */
+const TOTAL_STEPS = 5;
+
+const STEP_LABELS = {
+  1: 'ولي الأمر',
+  2: 'الطالب',
+  3: 'المستوى',
+  4: 'الباقة',
+  5: 'الإرسال'
+};
+
+const PACKAGES = {
+  'داخل مصر': [
+    { value: '4 حصص – 840 جنيهًا',   title: '4 حصص',   price: '840 جنيهًا' },
+    { value: '8 حصص – 960 جنيهًا',   title: '8 حصص',   price: '960 جنيهًا' },
+    { value: '12 حصة – 1390 جنيهًا', title: '12 حصة',  price: '1,390 جنيهًا' },
+    { value: '16 حصة – 1760 جنيهًا', title: '16 حصة',  price: '1,760 جنيهًا' }
+  ],
+  'خارج مصر': [
+    { value: '4 حصص – 40 دولارًا',    title: '4 حصص',  price: '40 دولارًا' },
+    { value: '8 حصص – 72 دولارًا',    title: '8 حصص',  price: '72 دولارًا' },
+    { value: '12 حصة – 96 دولارًا',   title: '12 حصة', price: '96 دولارًا' },
+    { value: '16 حصة – 120 دولارًا',  title: '16 حصة', price: '120 دولارًا' },
+    { value: '20 حصة – 159 دولارًا',  title: '20 حصة', price: '159 دولارًا' }
+  ]
+};
+
+const TIMES = {
+  'داخل مصر': [
+    'من 6:00 م إلى 9:00 م — السبت والاثنين والأربعاء',
+    'من 6:00 م إلى 9:00 م — الأحد والثلاثاء والخميس',
+    'الجمعة من 2:00 ظ إلى 7:00 م'
+  ],
+  'خارج مصر': [
+    'من 9:00 م إلى 11:00 م — السبت والاثنين والأربعاء',
+    'من 9:00 م إلى 11:00 م — الأحد والثلاثاء والخميس',
+    'الجمعة من 4:30 ص إلى 8:00 ص'
+  ]
+};
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+const PHONE_RE = /^[+٠-٩\d][\d\s\-()]{7,17}$/;
+
+/* ──────────────── عناصر ──────────────── */
+const form         = document.getElementById('regForm');
+const stepper      = document.getElementById('stepper');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const prevBtn      = document.getElementById('prevBtn');
+const nextBtn      = document.getElementById('nextBtn');
+const submitBtn    = document.getElementById('submitBtn');
+const formArea     = document.getElementById('formArea');
+const successArea  = document.getElementById('successArea');
+const packageList  = document.getElementById('packageList');
+const timeList     = document.getElementById('timeList');
+
+const state = { step: 1 };
+
+/* ──────────────── التنقل ──────────────── */
+function renderStepper() {
+  stepper.innerHTML = Array.from({ length: TOTAL_STEPS }, (_, i) => {
+    const s = i + 1;
+    const cls = s === state.step ? 'active' : (s < state.step ? 'done' : '');
+    const inner = s < state.step ? '✓' : s;
+    return `<div class="step-dot ${cls}" data-go="${s}"${s < state.step ? ' role="button" tabindex="0" title="العودة لهذه الخطوة"' : ''}><span class="dot">${inner}</span><span class="dot-label">${STEP_LABELS[s]}</span></div>`;
+  }).join('');
+  progressFill.style.width = ((state.step) / TOTAL_STEPS * 100) + '%';
+  progressText.textContent = `الخطوة ${state.step} من ${TOTAL_STEPS}`;
+}
+
+function showStep(scroll = true) {
+  document.querySelectorAll('.step').forEach(sec => {
+    sec.classList.toggle('hidden', Number(sec.dataset.step) !== state.step);
+  });
+
+  prevBtn.classList.toggle('hidden', state.step === 1);
+  nextBtn.classList.toggle('hidden', state.step === TOTAL_STEPS);
+  submitBtn.classList.toggle('hidden', state.step !== TOTAL_STEPS);
+
+  renderStepper();
+
+  if (state.step === 5) buildSummary();
+  saveDraft();
+
+  if (scroll) window.scrollTo({ top: document.getElementById('regCard').offsetTop - 80, behavior: 'smooth' });
+  const firstInput = form.querySelector(`.step[data-step="${state.step}"] input:not([type=radio]):not([type=checkbox]), .step[data-step="${state.step}"] select`);
+  if (scroll && firstInput && window.matchMedia('(min-width:700px)').matches) setTimeout(() => firstInput.focus({ preventScroll: true }), 350);
+}
+
+/* ──────────────── التحقق ──────────────── */
+function setErr(input, msg) {
+  const field = input.closest('.field');
+  if (!field) return;
+  field.classList.add('error');
+  let m = field.querySelector('.err-msg');
+  if (!m) { m = document.createElement('small'); m.className = 'err-msg'; field.appendChild(m); }
+  m.textContent = msg;
+}
+
+function clearErrors(scope) {
+  scope.querySelectorAll('.field.error').forEach(f => f.classList.remove('error'));
+}
+
+function validateStep(stepEl) {
+  clearErrors(stepEl);
+  let ok = true;
+  const inputs = stepEl.querySelectorAll('input, select, textarea');
+
+  inputs.forEach(inp => {
+    if (!inp.required) return;
+
+    if (inp.type === 'radio') {
+      const checked = stepEl.querySelector(`input[name="${inp.name}"]:checked`);
+      if (!checked) { setErr(inp, 'يرجى الاختيار للمتابعة'); ok = false; }
+      return;
+    }
+
+    if (inp.type === 'checkbox') {
+      if (!inp.checked) { setErr(inp, 'يجب الموافقة للمتابعة'); ok = false; }
+      return;
+    }
+
+    const v = (inp.value || '').trim();
+    if (!v) { setErr(inp, 'هذا الحقل مطلوب'); ok = false; return; }
+    if (inp.type === 'email' && !EMAIL_RE.test(v)) { setErr(inp, 'صيغة البريد الإلكتروني غير صحيحة'); ok = false; return; }
+    if (inp.type === 'tel' && !PHONE_RE.test(v)) { setErr(inp, 'صيغة رقم الهاتف غير صحيحة'); ok = false; }
+  });
+
+  if (!ok) {
+    const firstErr = stepEl.querySelector('.field.error');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return ok;
+}
+
+/* ──────────────── الباقات والمواعيد ──────────────── */
+function renderPackages(region) {
+  if (!region) {
+    packageList.innerHTML = '<div class="empty-hint">يرجى اختيار مكان الإقامة لعرض الباقات المتاحة.</div>';
+    return;
+  }
+  const list = PACKAGES[region] || [];
+  packageList.innerHTML = '<div class="mini-grid">' + list.map(p => `
+    <label class="mini-card">
+      <input type="radio" name="package" value="${p.value}" required>
+      <span class="mini-title">${p.title}</span>
+      <span class="mini-price">${p.price}</span>
+    </label>`).join('') + '</div>';
+}
+
+function renderTimes(region) {
+  if (!region) {
+    timeList.innerHTML = '<div class="empty-hint">يرجى اختيار مكان الإقامة لعرض المواعيد المتاحة.</div>';
+    return;
+  }
+  const list = TIMES[region] || [];
+  timeList.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + list.map(t => `
+    <label class="mini-card" style="text-align:start;padding:14px 18px">
+      <input type="radio" name="timeSlot" value="${t}" required>
+      <span class="mini-title" style="font-size:14px">${t}</span>
+    </label>`).join('') + '</div>';
+}
+
+function syncSelected(container) {
+  container.querySelectorAll('.choice-card, .mini-card').forEach(card => {
+    const input = card.querySelector('input[type="radio"], input[type="checkbox"]');
+    if (!input) return;
+    card.classList.toggle('selected', input.checked);
+  });
+}
+
+/* ──────────────── val() ──────────────── */
+function val(name) {
+  const radios = form.querySelectorAll(`[name="${name}"]`);
+  if (radios.length && radios[0].type === 'radio') {
+    const checked = form.querySelector(`[name="${name}"]:checked`);
+    return checked ? (checked.value || '').trim() : '';
+  }
+  const el = form.querySelector(`[name="${name}"]`);
+  return el ? (el.value || '').trim() : '';
+}
+
+/* ──────────────── الملخص ──────────────── */
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function buildSummary() {
+  const groups = [
+    [1, 'ولي الأمر', [
+      ['الاسم', val('parentName')], ['صلة القرابة', val('relation')],
+      ['الهاتف', val('parentPhone')], ['واتساب', val('parentWhatsapp') || val('parentPhone')],
+      ['البريد', val('parentEmail')]
+    ]],
+    [2, 'الطالب', [
+      ['الاسم', val('studentName')], ['النوع', val('gender')], ['تاريخ الميلاد', val('dob')],
+      ['المحافظة', [val('governorate'), val('city')].filter(Boolean).join(' — ')]
+    ]],
+    [3, 'المستوى', [
+      ['المرحلة', val('grade')], ['مقدار الحفظ', val('memorization')], ['القراءة العربية', val('arabicReading')]
+    ]],
+    [4, 'الاشتراك', [
+      ['مكان الإقامة', val('residence')], ['الباقة', val('package')], ['الموعد المفضل', val('timeSlot')]
+    ]]
+  ];
+
+  document.getElementById('summaryBox').innerHTML =
+    '<h4>ملخص طلب التسجيل</h4><dl>' +
+    groups.map(([step, title, rows]) =>
+      `<div class="summary-group"><span>${title}</span><button type="button" class="edit-link" data-go="${step}">تعديل</button></div>` +
+      rows.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')
+    ).join('') +
+    '</dl>';
+}
+
+/* ──────────────── حفظ المسودة ──────────────── */
+const DRAFT_KEY = 'sabbaq-registration-draft';
+const NO_SAVE = ['website', 'formStartTime', 'agree'];
+
+function saveDraft() {
+  try {
+    const data = {};
+    form.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
+      if (NO_SAVE.includes(el.name)) return;
+      if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; }
+      else if (el.value) data[el.name] = el.value;
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: state.step, data }));
+  } catch (_) {}
+}
+
+function setFieldValue(name, value) {
+  const els = form.querySelectorAll(`[name="${name}"]`);
+  els.forEach(el => {
+    if (el.type === 'radio') el.checked = el.value === value;
+    else el.value = value;
+  });
+}
+
+function restoreDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return false;
+    const { step, data } = JSON.parse(raw);
+    if (!data || !Object.keys(data).length) return false;
+    Object.entries(data).forEach(([k, v]) => { if (k !== 'package' && k !== 'timeSlot') setFieldValue(k, v); });
+    if (data.residence) {
+      renderPackages(data.residence);
+      renderTimes(data.residence);
+      if (data.package) setFieldValue('package', data.package);
+      if (data.timeSlot) setFieldValue('timeSlot', data.timeSlot);
+    }
+    syncSelected(form);
+    state.step = Math.min(Math.max(Number(step) || 1, 1), TOTAL_STEPS);
+    return true;
+  } catch (_) { return false; }
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+}
+
+/* ──────────────── تنبيه ──────────────── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+}
+
+/* ──────────────── الانتقال لخطوة سابقة ──────────────── */
+function goToStep(target) {
+  target = Number(target);
+  if (!target || target >= state.step) return;
+  state.step = target;
+  showStep();
+}
+
+/* ──────────────── جمع البيانات ──────────────── */
+function collectData() {
+  return {
+    parentName:    val('parentName'),
+    studentName:   val('studentName'),
+    phone:         val('parentPhone'),
+    whatsapp:      val('parentWhatsapp') || val('parentPhone'),
+    email:         val('parentEmail'),
+    dob:           val('dob'),
+    gender:        val('gender'),
+    governorate:   val('governorate'),
+    city:          val('city'),
+    address:       val('address'),
+    relation:      val('relation'),
+    grade:         val('grade'),
+    previousCircles: val('previousCircles'),
+    memorization:  val('memorization'),
+    arabicReading: val('arabicReading'),
+    tajweed:       val('tajweed'),
+    notes:         val('notes'),
+    residence:     val('residence'),
+    pkg:           val('package'),
+    timeSlot:      val('timeSlot'),
+    otherTimes:    val('otherTimes'),
+    website:       (document.querySelector('[name="website"]') || {}).value || '',
+    formStartTime: (document.getElementById('formStartTime') || {}).value || ''
+  };
+}
+
+/* ──────────────── الإرسال ──────────────── */
+async function submitForm() {
+  submitBtn.disabled = true;
+  const originalHTML = submitBtn.innerHTML;
+  submitBtn.innerHTML = '<span class="spinner"></span> جارٍ الإرسال...';
+
+  try {
+    if (!ENDPOINT || ENDPOINT.includes('ضع_هنا')) {
+      throw new Error('لم يتم ضبط رابط الخادم. راجع إعدادات النموذج.');
+    }
+
+    const data = collectData();
+
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'publicRegistration', data })
+    });
+
+    let result;
+    try { result = await res.json(); }
+    catch (_) { throw new Error('استجابة غير متوقعة من الخادم، يرجى المحاولة مرة أخرى.'); }
+    if (!result.ok) throw new Error(result.error || 'فشل الإرسال');
+
+    const ref = (result.data && result.data.studentId)
+      || result.studentId
+      || 'STU-NEW';
+
+    showSuccess(ref);
+
+  } catch (err) {
+    console.error(err);
+    showToast('تعذّر إرسال الطلب: ' + (err.message === 'Failed to fetch' ? 'تحقق من اتصال الإنترنت وحاول مرة أخرى.' : err.message));
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalHTML;
+  }
+}
+
+function showSuccess(requestId) {
+  clearDraft();
+  formArea.classList.add('hidden');
+  successArea.classList.remove('hidden');
+  document.getElementById('requestIdBox').textContent =
+    requestId ? '🆔 رقم الطلب: ' + requestId : 'تم تسجيل طلبكم';
+  window.scrollTo({ top: document.getElementById('regCard').offsetTop - 80, behavior: 'smooth' });
+}
+
+/* ──────────────── الأحداث ──────────────── */
+form.addEventListener('change', (e) => {
+  const t = e.target;
+
+  if (t.name === 'residence') {
+    renderPackages(t.value);
+    renderTimes(t.value);
+  }
+
+  syncSelected(form);
+  const f = t.closest('.field');
+  if (f) f.classList.remove('error');
+  saveDraft();
+});
+
+form.addEventListener('input', (e) => {
+  const f = e.target.closest('.field');
+  if (f) f.classList.remove('error');
+  clearTimeout(form._saveT);
+  form._saveT = setTimeout(saveDraft, 400);
+});
+
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go && (go.classList.contains('edit-link') || go.classList.contains('done'))) goToStep(go.dataset.go);
+});
+
+stepper.addEventListener('keydown', (e) => {
+  const go = e.target.closest('.step-dot.done');
+  if (go && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goToStep(go.dataset.go); }
+});
+
+document.getElementById('clearDraft').addEventListener('click', () => {
+  clearDraft();
+  form.reset();
+  renderPackages(''); renderTimes('');
+  syncSelected(form);
+  clearErrors(form);
+  document.getElementById('formStartTime').value = Date.now();
+  document.getElementById('draftNote').classList.add('hidden');
+  state.step = 1;
+  showStep();
+});
+
+nextBtn.addEventListener('click', () => {
+  const currentEl = form.querySelector(`.step[data-step="${state.step}"]`);
+  if (!validateStep(currentEl)) return;
+
+  if (state.step < TOTAL_STEPS) {
+    state.step++;
+    showStep();
+  }
+});
+
+prevBtn.addEventListener('click', () => {
+  if (state.step > 1) {
+    state.step--;
+    showStep();
+  }
+});
+
+submitBtn.addEventListener('click', () => {
+  const currentEl = form.querySelector(`.step[data-step="${state.step}"]`);
+  if (!validateStep(currentEl)) return;
+  submitForm();
+});
+
+form.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') e.preventDefault();
+});
+
+/* ──────────────── التشغيل ──────────────── */
+(function init() {
+  document.getElementById('formStartTime').value = Date.now();
+  const dob = document.getElementById('dob');
+  if (dob) dob.max = new Date().toISOString().split('T')[0];
+  if (restoreDraft()) document.getElementById('draftNote').classList.remove('hidden');
+  showStep(false);
+})();
+</script>
+</body>
+</html>
