@@ -485,7 +485,7 @@ body{
         <!-- ============ STEP 4: الباقة والمواعيد ============ -->
         <section class="step hidden" data-step="4">
           <h2 class="step-title">نظام الاشتراك</h2>
-          <p class="step-sub">اختر مكان الإقامة أولًا، ثم حدد الباقة والمواعيد المناسبة لكم.</p>
+          <p class="step-sub">اختر مكان الإقامة أولًا، ثم الباقة، ثم الأيام والفترة المناسبة لكم (عدد الأيام يتحدد حسب الباقة).</p>
 
           <div class="field">
             <span class="group-label">مكان الإقامة <span class="req">*</span></span>
@@ -511,6 +511,7 @@ body{
           <div class="field" style="margin-top:22px">
             <span class="group-label">المواعيد المناسبة للحلقات <span class="req">*</span></span>
             <div id="timeList"><div class="empty-hint">يرجى اختيار مكان الإقامة لعرض المواعيد المتاحة.</div></div>
+            <input type="hidden" name="timeSlot" id="timeSlot" required data-msg="اختر الفترة الزمنية ثم الأيام المناسبة">
           </div>
 
           <div class="field" style="margin-top:22px">
@@ -545,7 +546,8 @@ body{
             <h4>💰 خطوات التفعيل بعد الإرسال</h4>
             <p>
               سيتم استلام طلبك كـ <b>«بانتظار السداد»</b>. ستصلك رسالة بطرق السداد على بريدك الإلكتروني (لو أدخلته).
-              بعد سداد الاشتراك، سيتم تفعيل التسجيل وإرسال تفاصيل الحلقة.
+              المطلوب للتفعيل: <b>قيمة الباقة + رسوم المقابلة الفنية (مرة واحدة)</b>، وسيصلك المبلغ الإجمالي في رسالة البريد.
+              بعد السداد، سيتم تفعيل التسجيل وإرسال تفاصيل الحلقة.
             </p>
           </div>
 
@@ -597,7 +599,7 @@ body{
         <h3>📋 خطوات التفعيل</h3>
         <ol>
           <li>ستصلك رسالة على بريدك الإلكتروني فيها طرق السداد (إن أدخلت البريد).</li>
-          <li>حوّل قيمة الاشتراك عبر إنستا باي أو فودافون كاش.</li>
+          <li>حوّل قيمة الاشتراك + رسوم المقابلة الفنية (المبلغ الإجمالي في الرسالة) عبر إنستا باي أو فودافون كاش.</li>
           <li>أرسل صورة التحويل على نفس البريد.</li>
           <li>سيتم تفعيل حسابكم خلال 24 ساعة، وستصلكم تفاصيل الحلقة.</li>
         </ol>
@@ -619,7 +621,7 @@ body{
 /* ═══════════════════════════════════════════════════════════════
    ⚙️ الإعدادات — ✏️ عدّل ENDPOINT هنا بعد Deploy Code.gs
    ═══════════════════════════════════════════════════════════════ */
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbz-a-rkD2Aiwyws9qkfxIbVZeof5SJkJ_towuzmZrNjnKoOkgSCwytgvgCBnPiFFwgW/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycby_HyMSFokdAwP1B1dqDTUNea5Rd8tajUNDo7g9xcluREj3FB6VUpy-Te0NtD7dJkS0/exec';
 
 /* ──────────────── بيانات ثابتة ──────────────── */
 const TOTAL_STEPS = 5;
@@ -648,16 +650,17 @@ const PACKAGES = {
   ]
 };
 
-const TIMES = {
+/* 🕐 المواعيد: نافذة زمنية + أيام (عدد الأيام = عدد حلقات الباقة ÷ 4 — نفس قاعدة النظام الرئيسي) */
+const DAY_ORDER = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];   // نفس كتابة النظام الرئيسي (الإثنين بالهمزة)
+const WEEKDAYS  = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
+const WINDOWS = {
   'داخل مصر': [
-    'من 6:00 م إلى 9:00 م — السبت والاثنين والأربعاء',
-    'من 6:00 م إلى 9:00 م — الأحد والثلاثاء والخميس',
-    'الجمعة من 2:00 ظ إلى 7:00 م'
+    { id: 'eve', label: 'مسائي — من 6:00 م إلى 9:00 م',        time: 'من 6:00 م إلى 9:00 م',  days: WEEKDAYS },
+    { id: 'fri', label: 'الجمعة — من 2:00 ظ إلى 7:00 م',        time: 'من 2:00 ظ إلى 7:00 م',  days: ['الجمعة'] }
   ],
   'خارج مصر': [
-    'من 9:00 م إلى 11:00 م — السبت والاثنين والأربعاء',
-    'من 9:00 م إلى 11:00 م — الأحد والثلاثاء والخميس',
-    'الجمعة من 4:30 ص إلى 8:00 ص'
+    { id: 'eve', label: 'مسائي — من 9:00 م إلى 11:00 م',       time: 'من 9:00 م إلى 11:00 م', days: WEEKDAYS },
+    { id: 'fri', label: 'الجمعة — من 4:30 ص إلى 8:00 ص',        time: 'من 4:30 ص إلى 8:00 ص',  days: ['الجمعة'] }
   ]
 };
 
@@ -744,7 +747,7 @@ function validateStep(stepEl) {
     }
 
     const v = (inp.value || '').trim();
-    if (!v) { setErr(inp, 'هذا الحقل مطلوب'); ok = false; return; }
+    if (!v) { setErr(inp, inp.dataset.msg || 'هذا الحقل مطلوب'); ok = false; return; }
     if (inp.type === 'email' && !EMAIL_RE.test(v)) { setErr(inp, 'صيغة البريد الإلكتروني غير صحيحة'); ok = false; return; }
     if (inp.type === 'tel' && !PHONE_RE.test(v)) { setErr(inp, 'صيغة رقم الهاتف غير صحيحة'); ok = false; }
   });
@@ -771,17 +774,84 @@ function renderPackages(region) {
     </label>`).join('') + '</div>';
 }
 
-function renderTimes(region) {
+function sessionsOfPackage(v) { const m = String(v || '').match(/\d+/); return m ? Number(m[0]) : 0; }
+function DAYS_WORD(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n + ' أيام'; }
+function maxDaysAllowed() { const n = sessionsOfPackage(val('package')); return n ? Math.max(1, Math.round(n / 4)) : 0; }
+function currentWindow() {
+  const region = val('residence'), id = val('timeWindow');
+  return (WINDOWS[region] || []).find(w => w.id === id) || null;
+}
+
+/** يبني القيمة بصيغة النظام الرئيسي: «الأحد، الثلاثاء — من 6:00 م إلى 9:00 م» */
+function updateTimeSlot() {
+  const w = currentWindow();
+  const days = DAY_ORDER.filter(d => form.querySelector(`input[name="schedDays"][value="${d}"]:checked`));
+  const hidden = document.getElementById('timeSlot');
+  hidden.value = (w && days.length) ? `${days.join('، ')} — ${w.time}` : '';
+  updateDaysHint();
+}
+
+function updateDaysHint() {
+  const el = document.getElementById('daysHint');
+  if (!el) return;
+  const max = maxDaysAllowed();
+  const n = form.querySelectorAll('input[name="schedDays"]:checked').length;
+  el.textContent = !max ? 'اختر الباقة أولًا لتحديد عدد الأيام'
+    : `اختر حتى ${DAYS_WORD(max)} في الأسبوع (${n}/${max})`;
+}
+
+function renderDays() {
+  const box = document.getElementById('daysBox'), grid = document.getElementById('daysGrid');
+  if (!box || !grid) return;
+  const w = currentWindow();
+  if (!w) { box.classList.add('hidden'); grid.innerHTML = ''; updateTimeSlot(); return; }
+  const locked = w.days.length === 1;
+  grid.innerHTML = w.days.map(d => `
+    <label class="mini-card" style="padding:12px 8px">
+      <input type="checkbox" name="schedDays" value="${d}"${locked ? ' checked' : ''}>
+      <span class="mini-title" style="font-size:14px">${d}</span>
+    </label>`).join('');
+  box.classList.remove('hidden');
+  syncSelected(grid);
+  updateTimeSlot();
+}
+
+function renderSchedule(region) {
   if (!region) {
     timeList.innerHTML = '<div class="empty-hint">يرجى اختيار مكان الإقامة لعرض المواعيد المتاحة.</div>';
+    updateTimeSlot();
     return;
   }
-  const list = TIMES[region] || [];
-  timeList.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + list.map(t => `
+  const list = WINDOWS[region] || [];
+  timeList.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + list.map(w => `
     <label class="mini-card" style="text-align:start;padding:14px 18px">
-      <input type="radio" name="timeSlot" value="${t}" required>
-      <span class="mini-title" style="font-size:14px">${t}</span>
-    </label>`).join('') + '</div>';
+      <input type="radio" name="timeWindow" value="${w.id}">
+      <span class="mini-title" style="font-size:14px">${w.label}</span>
+    </label>`).join('') + '</div>' +
+    '<div id="daysBox" class="hidden" style="margin-top:16px"><span class="group-label">أيام الحلقات <small class="hint" id="daysHint" style="display:inline;margin-inline-start:6px"></small></span><div class="mini-grid" id="daysGrid" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"></div></div>';
+  updateTimeSlot();
+}
+
+/** اسم قديم محفوظ عشان باقي الكود يفضل شغال */
+function renderTimes(region) { renderSchedule(region); }
+
+/** استرجاع قيمة محفوظة: «الأحد، الثلاثاء — من 6:00 م إلى 9:00 م» */
+function applyScheduleValue(str, region) {
+  if (!str) return;
+  const w = (WINDOWS[region] || []).find(x => str.includes(x.time));
+  if (!w) return;
+  const r = form.querySelector(`input[name="timeWindow"][value="${w.id}"]`);
+  if (!r) return;
+  r.checked = true;
+  renderDays();
+  const max = maxDaysAllowed();
+  let n = 0;
+  DAY_ORDER.forEach(d => {
+    const c = form.querySelector(`input[name="schedDays"][value="${d}"]`);
+    if (c && str.includes(d) && (!max || n < max)) { c.checked = true; n++; }
+  });
+  syncSelected(form);
+  updateTimeSlot();
 }
 
 function syncSelected(container) {
@@ -838,7 +908,7 @@ function buildSummary() {
 
 /* ──────────────── حفظ المسودة ──────────────── */
 const DRAFT_KEY = 'sabbaq-registration-draft';
-const NO_SAVE = ['website', 'formStartTime', 'agree'];
+const NO_SAVE = ['website', 'formStartTime', 'agree', 'timeWindow', 'schedDays'];
 
 function saveDraft() {
   try {
@@ -871,7 +941,7 @@ function restoreDraft() {
       renderPackages(data.residence);
       renderTimes(data.residence);
       if (data.package) setFieldValue('package', data.package);
-      if (data.timeSlot) setFieldValue('timeSlot', data.timeSlot);
+      if (data.timeSlot) applyScheduleValue(data.timeSlot, data.residence);
     }
     syncSelected(form);
     state.step = Math.min(Math.max(Number(step) || 1, 1), TOTAL_STEPS);
@@ -984,6 +1054,24 @@ form.addEventListener('change', (e) => {
   if (t.name === 'residence') {
     renderPackages(t.value);
     renderTimes(t.value);
+  }
+
+  if (t.name === 'timeWindow') renderDays();
+
+  if (t.name === 'schedDays') {
+    const max = maxDaysAllowed();
+    const n = form.querySelectorAll('input[name="schedDays"]:checked').length;
+    if (!max) { t.checked = false; showToast('اختر الباقة أولًا لتحديد عدد الأيام'); }
+    else if (n > max) { t.checked = false; showToast(`الباقة دي تسمح بـ ${DAYS_WORD(max)} في الأسبوع فقط`); }
+    updateTimeSlot();
+  }
+
+  if (t.name === 'package') {
+    // الباقة اتغيرت → قلّل الأيام لو زادت عن الحد الجديد
+    const max = maxDaysAllowed();
+    const boxes = [...form.querySelectorAll('input[name="schedDays"]:checked')];
+    boxes.slice(max).forEach(c => { if (!c.disabled) c.checked = false; });
+    updateTimeSlot();
   }
 
   syncSelected(form);
