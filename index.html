@@ -782,12 +782,13 @@ function currentWindow() {
   return (WINDOWS[region] || []).find(w => w.id === id) || null;
 }
 
-/** يبني القيمة بصيغة النظام الرئيسي: «الأحد، الثلاثاء — من 6:00 م إلى 9:00 م» */
+/** يبني القيمة بصيغة النظام الرئيسي: «من 6:00 م إلى 9:00 م — الأحد والثلاثاء والخميس» */
 function updateTimeSlot() {
   const w = currentWindow();
   const days = DAY_ORDER.filter(d => form.querySelector(`input[name="schedDays"][value="${d}"]:checked`));
   const hidden = document.getElementById('timeSlot');
-  hidden.value = (w && days.length) ? `${days.join('، ')} — ${w.time}` : '';
+  // 🌟 التعديل: الوقت أولاً، ثم الأيام مفصولة بـ " و " لتطابق النظام الرئيسي
+  hidden.value = (w && days.length) ? `${w.time} — ${days.join(' و ')}` : '';
   updateDaysHint();
 }
 
@@ -836,6 +837,7 @@ function renderSchedule(region) {
 function renderTimes(region) { renderSchedule(region); }
 
 /** استرجاع قيمة محفوظة: «الأحد، الثلاثاء — من 6:00 م إلى 9:00 م» */
+/** استرجاع قيمة محفوظة: «من 6:00 م إلى 9:00 م — الأحد والثلاثاء والخميس» */
 function applyScheduleValue(str, region) {
   if (!str) return;
   const w = (WINDOWS[region] || []).find(x => str.includes(x.time));
@@ -848,6 +850,7 @@ function applyScheduleValue(str, region) {
   let n = 0;
   DAY_ORDER.forEach(d => {
     const c = form.querySelector(`input[name="schedDays"][value="${d}"]`);
+    // 🌟 البحث عن اسم اليوم داخل النص لاستعادة اختياره
     if (c && str.includes(d) && (!max || n < max)) { c.checked = true; n++; }
   });
   syncSelected(form);
