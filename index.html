@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>التسجيل الإلكتروني | أكاديمية السَّبَّاق لتعليم القرآن الكريم</title>
 <meta name="description" content="سجّل في حلقات تحفيظ القرآن الكريم عن بُعد مع أكاديمية السَّبَّاق.">
+<meta name="theme-color" content="#39431F">
+<link rel="icon" href="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
+<meta property="og:title" content="التسجيل الإلكتروني | أكاديمية السَّبَّاق">
+<meta property="og:image" content="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
@@ -274,6 +279,64 @@ body{
 /* Footer */
 .footer{text-align:center;padding:0 0 46px;color:var(--muted);font-size:13px}
 .footer strong{color:var(--olive-dark)}
+
+/* ═════ v12.0 — الهوية البصرية + الشعار ═════ */
+.logo-wrap{position:relative;display:inline-grid;place-items:center;flex:none;border-radius:50%;background:#fff}
+.logo-wrap img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}
+.logo-wrap .fb{display:none;width:100%;height:100%;place-items:center;border-radius:50%;
+  background:linear-gradient(145deg,var(--olive),var(--olive-dark));color:#fff;font-family:'Amiri',serif;font-weight:700}
+.logo-wrap.nologo img{display:none}
+.logo-wrap.nologo .fb{display:grid}
+.brand .logo-wrap{width:48px;height:48px;padding:3px;box-shadow:0 0 0 2px rgba(201,162,39,.55),0 8px 20px rgba(92,107,60,.22)}
+.brand .logo-wrap .fb{font-size:24px}
+.topbar{transition:box-shadow .25s,background .25s}
+.topbar.scrolled{box-shadow:0 8px 28px rgba(30,36,23,.08);background:rgba(250,248,243,.96)}
+
+.hero{position:relative;padding:46px 0 22px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%235C6B3C' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M36 6l8.5 15.5L60 24l-11 11 2.5 17L36 45l-15.5 7L23 35 12 24l15.5-2.5z'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 72%)}
+.hero .container{position:relative}
+.hero-logo{display:grid;width:118px;height:118px;padding:6px;margin:0 auto 16px;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(201,162,39,.7),0 18px 44px rgba(92,107,60,.28);
+  animation:logoIn .7s cubic-bezier(.2,.8,.2,1) both}
+.hero-logo .fb{font-size:58px}
+@keyframes logoIn{from{opacity:0;transform:scale(.82) translateY(8px)}to{opacity:1;transform:none}}
+.hero .eyebrow,.hero h1,.hero p,.hadith,.chips{animation:fade .6s ease both}
+.hero h1{animation-delay:.08s}.hero p{animation-delay:.16s}.chips{animation-delay:.24s}
+.ornament{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;color:var(--gold);max-width:260px}
+.ornament::before,.ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.ornament::after{transform:scaleX(-1)}
+.ornament i{font-style:normal;font-size:14px;line-height:1}
+.hadith{margin:12px auto 0;font-family:'Amiri',serif;font-size:clamp(16px,2.4vw,19px);color:var(--olive-dark)}
+.hadith small{display:block;font-family:'Tajawal',sans-serif;font-size:12px;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px auto 0;max-width:720px}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--olive-dark);
+  box-shadow:0 4px 12px rgba(30,36,23,.04)}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--olive),var(--gold),var(--olive))}
+.success .logo-wrap{display:grid;width:84px;height:84px;padding:5px;margin:0 auto 14px;box-shadow:0 0 0 2px rgba(201,162,39,.6),0 12px 30px rgba(92,107,60,.2)}
+.success .logo-wrap .fb{font-size:40px}
+.footer .logo-wrap{display:inline-grid;width:54px;height:54px;padding:3px;margin-bottom:8px;box-shadow:0 0 0 2px rgba(201,162,39,.5)}
+.footer .logo-wrap .fb{font-size:26px}
+.footer .tagline{display:block;margin-top:4px;font-size:12px}
+@media(max-width:640px){
+  .hero{padding:30px 0 12px}
+  .hero-logo{width:92px;height:92px}.hero-logo .fb{font-size:44px}
+  .hero p{font-size:14.5px;padding-inline:4px}
+  .chips span{font-size:12px;padding:6px 11px}
+  .brand .logo-wrap{width:42px;height:42px}
+  .brand-text strong{font-size:17px}
+  .card{border-radius:20px;margin:18px 0 50px}
+  .nav{position:sticky;bottom:0;z-index:20;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%);
+    padding:18px 0 max(10px,env(safe-area-inset-bottom));margin-top:10px}
+}
+@media(min-width:1024px){
+  .container{width:min(1120px,90%)}
+  .hero{padding:60px 0 30px}
+  .hero-logo{width:132px;height:132px}
+}
 </style>
 </head>
 <body>
@@ -281,7 +344,7 @@ body{
 <header class="topbar">
   <div class="container topbar-inner">
     <div class="brand">
-      <div class="brand-mark">س</div>
+      <span class="logo-wrap brand-logo"><img src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span>
       <div class="brand-text">
         <strong>أكاديمية السَّبَّاق</strong>
         <span>لتعليم القرآن الكريم</span>
@@ -293,9 +356,15 @@ body{
 
 <section class="hero">
   <div class="container">
+    <span class="logo-wrap hero-logo"><img fetchpriority="high" src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span>
     <span class="eyebrow">التسجيل الإلكتروني</span>
     <h1>رحلتك مع القرآن <em>تبدأ من هنا</em></h1>
-    <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد. املأ البيانات، وسيتواصل معك فريق شؤون الطلاب لتأكيد التسجيل بعد السداد.</p>
+    <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد. املأ البيانات، وسيتواصل معك فريق شؤون الطلاب لتأكيد المقعد والموعد.</p>
+    <div class="ornament" aria-hidden="true"><i>✦</i></div>
+    <div class="hadith">«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»<small>رواه البخاري</small></div>
+    <div class="chips">
+      <span>📖 حلقات عن بُعد</span><span>🕐 مواعيد مرنة</span><span>📝 تقارير متابعة لولي الأمر</span><span>⏱️ التسجيل في دقائق</span>
+    </div>
   </div>
 </section>
 
@@ -345,7 +414,7 @@ body{
             <div class="field">
               <label for="parentEmail">البريد الإلكتروني</label>
               <input id="parentEmail" name="parentEmail" type="email" placeholder="name@example.com">
-              <small class="hint">اختياري — يُستخدم لإرسال تفاصيل السداد والتأكيد.</small>
+              <small class="hint">اختياري — يُستخدم لإرسال تأكيد الطلب وتفاصيل التفعيل.</small>
             </div>
           </div>
         </section>
@@ -543,11 +612,10 @@ body{
           <div class="summary" id="summaryBox"></div>
 
           <div class="payment-notice">
-            <h4>💰 خطوات التفعيل بعد الإرسال</h4>
+            <h4>📬 ماذا بعد إرسال الطلب؟</h4>
             <p>
-              سيتم استلام طلبك كـ <b>«بانتظار السداد»</b>. ستصلك رسالة بطرق السداد على بريدك الإلكتروني (لو أدخلته).
-              المطلوب للتفعيل: <b>قيمة الباقة + رسوم المقابلة الفنية (مرة واحدة)</b>، وسيصلك المبلغ الإجمالي في رسالة البريد.
-              بعد السداد، سيتم تفعيل التسجيل وإرسال تفاصيل الحلقة.
+              سنراجع طلبك ونتواصل معك قريبًا لتأكيد الموعد المناسب، فالالتحاق يتم حسب <b>توفّر المقاعد</b>.
+              <b>برجاء عدم إجراء أي تحويل الآن</b> — بعد تأكيد المقعد سيصلك بريد التفعيل بتفاصيل الاشتراك وطرق السداد.
             </p>
           </div>
 
@@ -585,23 +653,24 @@ body{
 
     <!-- SUCCESS -->
     <div class="success hidden" id="successArea">
+      <span class="logo-wrap succ-logo"><img src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span>
       <div class="tick">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
       <h2>تم استلام طلبكم بنجاح</h2>
       <p>شكرًا لثقتكم بأكاديمية السَّبَّاق. تم حفظ طلبكم، وسيتواصل معكم فريق شؤون الطلاب قريبًا.</p>
       <p style="color:var(--gold);font-weight:800;font-size:15.5px;margin-top:12px">
-        ⏳ حالة الطلب: بانتظار السداد
+        ⏳ حالة الطلب: قيد المراجعة
       </p>
       <div class="req-id" id="requestIdBox"></div>
 
       <div class="next-step">
-        <h3>📋 خطوات التفعيل</h3>
+        <h3>📋 الخطوات القادمة</h3>
         <ol>
-          <li>ستصلك رسالة على بريدك الإلكتروني فيها طرق السداد (إن أدخلت البريد).</li>
-          <li>حوّل قيمة الاشتراك + رسوم المقابلة الفنية (المبلغ الإجمالي في الرسالة) عبر إنستا باي أو فودافون كاش.</li>
-          <li>أرسل صورة التحويل على نفس البريد.</li>
-          <li>سيتم تفعيل حسابكم خلال 24 ساعة، وستصلكم تفاصيل الحلقة.</li>
+          <li>ستصلك رسالة ترحيب على بريدك الإلكتروني (إن أدخلته) تؤكد استلام الطلب.</li>
+          <li>سيتواصل معك فريق شؤون الطلاب لتأكيد المقعد والموعد.</li>
+          <li>بعد التأكيد يصلك بريد التفعيل بقيمة الاشتراك ورسوم المقابلة الفنية وطرق السداد.</li>
+          <li>بعد السداد تبدأ حلقاتك بإذن الله.</li>
         </ol>
       </div>
     </div>
@@ -613,15 +682,31 @@ body{
 
 <footer class="footer">
   <div class="container">
-    <strong>أكاديمية السَّبَّاق لتعليم القرآن الكريم</strong> — جميع الحقوق محفوظة
+    <span class="logo-wrap foot-logo"><img src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span><br><strong>أكاديمية السَّبَّاق لتعليم القرآن الكريم</strong> — جميع الحقوق محفوظة<span class="tagline">تعلّم القرآن وعلّمه</span>
   </div>
 </footer>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════
-   ⚙️ الإعدادات — ✏️ عدّل ENDPOINT هنا بعد Deploy Code.gs
+   ⚙️ إعدادات الأكاديمية
    ═══════════════════════════════════════════════════════════════ */
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx73xf5d6ysuApk7M0KHl3alxrX9CgVXbzwKJXV-yw-F6NMWeHtkPeeKcee-kCWN-oG/exec';
+
+// 🌟 رابط شعار الأكاديمية — غيّره من هنا فقط
+const LOGO_URL = 'https://drive.google.com/thumbnail?id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb&sz=w1000';
+
+// رابط Google Apps Script
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzcCe3rzMRE5c3O8iZQ11FHfA6BKiQPnPmtY-kDzP-N6sdpsHB6Hryqd4jHiBvNzBtl/exec';
+
+// تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
+(function(){
+  var t = document.querySelector(".topbar");
+  if (!t) return;
+  var f = function(){
+    t.classList.toggle("scrolled", window.scrollY > 8);
+  };
+  addEventListener("scroll", f, {passive:true});
+  f();
+})();
 
 /* ──────────────── بيانات ثابتة ──────────────── */
 const TOTAL_STEPS = 5;
@@ -651,16 +736,16 @@ const PACKAGES = {
 };
 
 /* 🕐 المواعيد: نافذة زمنية + أيام (عدد الأيام = عدد حلقات الباقة ÷ 4 — نفس قاعدة النظام الرئيسي) */
-const DAY_ORDER = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];   // نفس كتابة النظام الرئيسي (الإثنين بالهمزة)
+const DAY_ORDER = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 const WEEKDAYS  = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
 const WINDOWS = {
   'داخل مصر': [
-    { id: 'eve', label: 'مسائي — من 6:00 م إلى 9:00 م',        time: 'من 6:00 م إلى 9:00 م',  days: WEEKDAYS },
-    { id: 'fri', label: 'الجمعة — من 2:00 ظ إلى 7:00 م',        time: 'من 2:00 ظ إلى 7:00 م',  days: ['الجمعة'] }
+    { id: 'eve', label: 'مسائي — من 6:00 م إلى 9:00 م', time: 'من 6:00 م إلى 9:00 م', days: WEEKDAYS },
+    { id: 'fri', label: 'الجمعة — من 2:00 ظ إلى 7:00 م', time: 'من 2:00 ظ إلى 7:00 م', days: ['الجمعة'] }
   ],
   'خارج مصر': [
-    { id: 'eve', label: 'مسائي — من 9:00 م إلى 11:00 م',       time: 'من 9:00 م إلى 11:00 م', days: WEEKDAYS },
-    { id: 'fri', label: 'الجمعة — من 4:30 ص إلى 8:00 ص',        time: 'من 4:30 ص إلى 8:00 ص',  days: ['الجمعة'] }
+    { id: 'eve', label: 'مسائي — من 9:00 م إلى 11:00 م', time: 'من 9:00 م إلى 11:00 م', days: WEEKDAYS },
+    { id: 'fri', label: 'الجمعة — من 4:30 ص إلى 8:00 ص', time: 'من 4:30 ص إلى 8:00 ص', days: ['الجمعة'] }
   ]
 };
 
@@ -782,13 +867,12 @@ function currentWindow() {
   return (WINDOWS[region] || []).find(w => w.id === id) || null;
 }
 
-/** يبني القيمة بصيغة النظام الرئيسي: «من 6:00 م إلى 9:00 م — الأحد والثلاثاء والخميس» */
+/** يبني القيمة بصيغة النظام الرئيسي */
 function updateTimeSlot() {
   const w = currentWindow();
   const days = DAY_ORDER.filter(d => form.querySelector(`input[name="schedDays"][value="${d}"]:checked`));
   const hidden = document.getElementById('timeSlot');
-  // 🌟 التعديل: الوقت أولاً، ثم الأيام مفصولة بـ " و " لتطابق النظام الرئيسي
-  hidden.value = (w && days.length) ? `${w.time} — ${days.join(' و ')}` : '';
+  hidden.value = (w && days.length) ? `${days.join('، ')} — ${w.time}` : '';
   updateDaysHint();
 }
 
@@ -833,11 +917,8 @@ function renderSchedule(region) {
   updateTimeSlot();
 }
 
-/** اسم قديم محفوظ عشان باقي الكود يفضل شغال */
 function renderTimes(region) { renderSchedule(region); }
 
-/** استرجاع قيمة محفوظة: «الأحد، الثلاثاء — من 6:00 م إلى 9:00 م» */
-/** استرجاع قيمة محفوظة: «من 6:00 م إلى 9:00 م — الأحد والثلاثاء والخميس» */
 function applyScheduleValue(str, region) {
   if (!str) return;
   const w = (WINDOWS[region] || []).find(x => str.includes(x.time));
@@ -850,7 +931,6 @@ function applyScheduleValue(str, region) {
   let n = 0;
   DAY_ORDER.forEach(d => {
     const c = form.querySelector(`input[name="schedDays"][value="${d}"]`);
-    // 🌟 البحث عن اسم اليوم داخل النص لاستعادة اختياره
     if (c && str.includes(d) && (!max || n < max)) { c.checked = true; n++; }
   });
   syncSelected(form);
@@ -1070,7 +1150,6 @@ form.addEventListener('change', (e) => {
   }
 
   if (t.name === 'package') {
-    // الباقة اتغيرت → قلّل الأيام لو زادت عن الحد الجديد
     const max = maxDaysAllowed();
     const boxes = [...form.querySelectorAll('input[name="schedDays"]:checked')];
     boxes.slice(max).forEach(c => { if (!c.disabled) c.checked = false; });
@@ -1141,10 +1220,33 @@ form.addEventListener('keydown', (e) => {
 
 /* ──────────────── التشغيل ──────────────── */
 (function init() {
+
+// توحيد رابط الشعار في جميع مواضع ظهوره
+document.querySelectorAll(
+  'img[alt="شعار أكاديمية السَّبَّاق"]'
+).forEach(img => {
+  img.parentNode.classList.remove('nologo');
+  img.src = LOGO_URL;
+});
+
+// تحديث أيقونة الموقع
+const favicon = document.querySelector('link[rel="icon"]');
+if (favicon) favicon.href = LOGO_URL;
+
+// تحديث صورة المشاركة
+const ogImage = document.querySelector('meta[property="og:image"]');
+if (ogImage) ogImage.content = LOGO_URL;
+
+  // بدء النموذج
   document.getElementById('formStartTime').value = Date.now();
+
   const dob = document.getElementById('dob');
   if (dob) dob.max = new Date().toISOString().split('T')[0];
-  if (restoreDraft()) document.getElementById('draftNote').classList.remove('hidden');
+
+  if (restoreDraft()) {
+    document.getElementById('draftNote').classList.remove('hidden');
+  }
+
   showStep(false);
 })();
 </script>
