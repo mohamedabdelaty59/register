@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,9 +6,9 @@
 <title>التسجيل الإلكتروني | أكاديمية السَّبَّاق لتعليم القرآن الكريم</title>
 <meta name="description" content="سجّل في حلقات تحفيظ القرآن الكريم عن بُعد مع أكاديمية السَّبَّاق.">
 <meta name="theme-color" content="#39431F">
-<link rel="icon" href="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
+<link rel="icon" href="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
 <meta property="og:title" content="التسجيل الإلكتروني | أكاديمية السَّبَّاق">
-<meta property="og:image" content="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
+<meta property="og:image" content="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
@@ -337,6 +336,43 @@ body{
   .hero{padding:60px 0 30px}
   .hero-logo{width:132px;height:132px}
 }
+
+/* ═════ v12.1 ═════ */
+.progress-row{position:relative;height:0}
+.saved-pill{position:absolute;inset-inline-end:0;top:-30px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#e8f5ec;color:var(--ok);border:1px solid #bfe0c9;opacity:0;transform:translateY(4px);pointer-events:none;transition:.25s}
+.saved-pill.show{opacity:1;transform:none}
+.sum-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  font-family:'Amiri',serif;font-size:19px;font-weight:700;color:var(--olive-dark);margin-bottom:6px}
+.sum-details>summary::-webkit-details-marker{display:none}
+.sum-details>summary>span::after{content:" ▾";font-size:14px;color:var(--muted)}
+.sum-details:not([open])>summary>span::after{content:" ◂"}
+.card-btn{font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:999px;cursor:pointer;
+  background:#fff;color:var(--olive-dark);border:1.5px solid var(--gold)}
+.card-btn:hover{background:rgba(201,162,39,.12)}
+.ai-consent{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:12px;
+  background:rgba(201,162,39,.08);border:1px dashed rgba(201,162,39,.5);font-size:13px;line-height:1.7;cursor:pointer}
+.ai-consent input{width:18px;height:18px;margin-top:3px;accent-color:#5C6B3C;flex:none}
+.ai-consent small{display:block;color:var(--muted);font-size:12px}
+.pv-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.pv-modal.open{display:flex}
+.pv-backdrop{position:absolute;inset:0;background:rgba(30,36,23,.55);backdrop-filter:blur(3px)}
+.pv-sheet{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;animation:fade .25s ease}
+.pv-card{background:#fff;border-radius:22px;padding:22px;border:1px solid var(--line);position:relative;overflow:hidden;
+  box-shadow:0 30px 70px rgba(0,0,0,.28)}
+.pv-card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--olive),var(--gold),var(--olive))}
+.pv-head{display:flex;align-items:center;gap:12px;padding-top:6px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.pv-head strong{display:block;font-family:'Amiri',serif;font-size:18px;line-height:1.3}
+.pv-head small{display:block;font-size:12px;color:var(--muted)}
+.pv-head em{margin-inline-start:auto;font-style:normal;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:rgba(92,107,60,.12);color:var(--olive-dark)}
+.pv-logo{width:50px;height:50px;padding:3px;box-shadow:0 0 0 2px rgba(201,162,39,.55)}
+.pv-logo .fb{font-size:24px}
+.pv-card h3{font-family:'Amiri',serif;font-size:24px;margin:14px 0 8px;color:var(--olive-dark)}
+.pv-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #f1eee6;font-size:14px}
+.pv-row span{color:var(--muted)}.pv-row b{text-align:left}
+.pv-note{margin:14px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.pv-actions{margin-top:12px;text-align:center}
+@media(max-width:520px){.saved-pill{top:-26px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -344,7 +380,7 @@ body{
 <header class="topbar">
   <div class="container topbar-inner">
     <div class="brand">
-      <span class="logo-wrap brand-logo"><img src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span>
+      <span class="logo-wrap brand-logo"><img src="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer"><b class="fb">س</b></span>
       <div class="brand-text">
         <strong>أكاديمية السَّبَّاق</strong>
         <span>لتعليم القرآن الكريم</span>
@@ -356,7 +392,7 @@ body{
 
 <section class="hero">
   <div class="container">
-    <span class="logo-wrap hero-logo"><img fetchpriority="high" src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span>
+    <span class="logo-wrap hero-logo"><img fetchpriority="high" src="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer"><b class="fb">س</b></span>
     <span class="eyebrow">التسجيل الإلكتروني</span>
     <h1>رحلتك مع القرآن <em>تبدأ من هنا</em></h1>
     <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد. املأ البيانات، وسيتواصل معك فريق شؤون الطلاب لتأكيد المقعد والموعد.</p>
@@ -374,6 +410,7 @@ body{
     <div id="formArea">
       <div class="stepper" id="stepper"></div>
       <div class="progress"><span id="progressFill"></span></div>
+      <div class="progress-row"><span class="saved-pill" id="savedPill" role="status" aria-live="polite">✅ تم حفظ تقدمك</span></div>
       <div class="progress-text" id="progressText">الخطوة 1 من 5</div>
       <div class="draft-note hidden" id="draftNote"><span>📝 تم استعادة البيانات التي أدخلتها سابقًا.</span><button type="button" class="edit-link" id="clearDraft">بدء طلب جديد</button></div>
 
@@ -387,7 +424,7 @@ body{
           <div class="grid">
             <div class="field full">
               <label for="parentName">اسم ولي الأمر رباعيًا <span class="req">*</span></label>
-              <input id="parentName" name="parentName" type="text" placeholder="مثال: محمد أحمد علي حسن" required>
+              <input id="parentName" name="parentName" type="text" autocomplete="name" placeholder="مثال: محمد أحمد علي حسن" required>
             </div>
 
             <div class="field">
@@ -402,7 +439,7 @@ body{
 
             <div class="field">
               <label for="parentPhone">رقم هاتف ولي الأمر الأساسي <span class="req">*</span></label>
-              <input id="parentPhone" name="parentPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required>
+              <input id="parentPhone" name="parentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
             </div>
 
             <div class="field">
@@ -413,7 +450,7 @@ body{
 
             <div class="field">
               <label for="parentEmail">البريد الإلكتروني</label>
-              <input id="parentEmail" name="parentEmail" type="email" placeholder="name@example.com">
+              <input id="parentEmail" name="parentEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com">
               <small class="hint">اختياري — يُستخدم لإرسال تأكيد الطلب وتفاصيل التفعيل.</small>
             </div>
           </div>
@@ -546,7 +583,11 @@ body{
 
             <div class="field full">
               <label for="notes">ملاحظات تساعدنا على فهم احتياجات الطالب</label>
-              <textarea id="notes" name="notes" placeholder="اختياري"></textarea>
+              <textarea id="notes" name="notes" maxlength="1000" placeholder="اختياري — مثال: يحتاج تشجيعًا مستمرًا / يفضّل معلمة / لديه صعوبة في التركيز"></textarea>
+              <label class="ai-consent">
+                <input type="checkbox" name="aiConsent" id="aiConsent" value="yes" checked>
+                <span>💡 أسمح بتحليل الملاحظة آليًا بمساعد ذكي ليقترح على الإدارة المعلّم الأنسب. <small>يُرسل نص الملاحظة فقط (بدون الاسم أو الهاتف)، والاقتراح للمراجعة الداخلية ولا يؤثر على قبول الطلب.</small></span>
+              </label>
             </div>
           </div>
         </section>
@@ -653,7 +694,7 @@ body{
 
     <!-- SUCCESS -->
     <div class="success hidden" id="successArea">
-      <span class="logo-wrap succ-logo"><img src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span>
+      <span class="logo-wrap succ-logo"><img src="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer"><b class="fb">س</b></span>
       <div class="tick">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
@@ -682,7 +723,7 @@ body{
 
 <footer class="footer">
   <div class="container">
-    <span class="logo-wrap foot-logo"><img src="https://drive.google.com/uc?export=view&id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('nologo')"><b class="fb">س</b></span><br><strong>أكاديمية السَّبَّاق لتعليم القرآن الكريم</strong> — جميع الحقوق محفوظة<span class="tagline">تعلّم القرآن وعلّمه</span>
+    <span class="logo-wrap foot-logo"><img src="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer"><b class="fb">س</b></span><br><strong>أكاديمية السَّبَّاق لتعليم القرآن الكريم</strong> — جميع الحقوق محفوظة<span class="tagline">تعلّم القرآن وعلّمه</span>
   </div>
 </footer>
 
@@ -692,7 +733,14 @@ body{
    ═══════════════════════════════════════════════════════════════ */
 
 // 🌟 رابط شعار الأكاديمية — غيّره من هنا فقط
-const LOGO_URL = 'https://drive.google.com/thumbnail?id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb&sz=w1000';
+// 🌟 الشعار — أول رابط هو نفس رابط النظام الرئيسي (LOGO_URL في الكود الخلفي)
+// لو فشل يجرّب التالي تلقائيًا، ولو فشلوا كلهم يظهر حرف «س». (اختياري: ارفع assets/logo.png ويتحمّل أول واحد)
+const LOGO_CANDIDATES = [
+  'https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb',
+  'https://drive.google.com/thumbnail?id=1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb&sz=w400',
+  './assets/logo.png'
+];
+const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzcCe3rzMRE5c3O8iZQ11FHfA6BKiQPnPmtY-kDzP-N6sdpsHB6Hryqd4jHiBvNzBtl/exec';
@@ -981,17 +1029,54 @@ function buildSummary() {
   ];
 
   document.getElementById('summaryBox').innerHTML =
-    '<h4>ملخص طلب التسجيل</h4><dl>' +
+    '<details class="sum-details" open><summary><span>ملخص طلب التسجيل</span><button type="button" class="card-btn" id="previewCardBtn">🪪 معاينة كبطاقة</button></summary><dl>' +
     groups.map(([step, title, rows]) =>
       `<div class="summary-group"><span>${title}</span><button type="button" class="edit-link" data-go="${step}">تعديل</button></div>` +
       rows.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')
     ).join('') +
-    '</dl>';
+    '</dl></details>';
+  const pb = document.getElementById('previewCardBtn');
+  if (pb) pb.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openPreviewCard(); });
+}
+
+function openPreviewCard() {
+  let m = document.getElementById('previewModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'previewModal'; m.className = 'pv-modal';
+    m.innerHTML = '<div class="pv-backdrop" data-close="1"></div><div class="pv-sheet" role="dialog" aria-modal="true" aria-label="معاينة بطاقة الطلب"></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.remove('open'); });
+  }
+  const row = (k, v) => v ? `<div class="pv-row"><span>${k}</span><b>${esc(v)}</b></div>` : '';
+  const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+  m.querySelector('.pv-sheet').innerHTML = `
+    <div class="pv-card">
+      <div class="pv-head">
+        <span class="logo-wrap pv-logo"><img alt="" src="${LOGO_URL}" referrerpolicy="no-referrer"><b class="fb">س</b></span>
+        <div><strong>أكاديمية السَّبَّاق</strong><small>لتعليم القرآن الكريم</small></div>
+        <em>طلب تسجيل</em>
+      </div>
+      <h3>${esc(val('studentName'))}</h3>
+      ${row('ولي الأمر', val('parentName'))}
+      ${row('المستوى', val('grade'))}
+      ${row('الباقة', val('package'))}
+      ${row('الموعد المفضل', val('timeSlot'))}
+      ${row('مكان الإقامة', val('residence'))}
+      ${row('تاريخ الطلب', today)}
+      <p class="pv-note">هذه معاينة لطلب التسجيل قبل الإرسال، وليست إثبات قبول.</p>
+    </div>
+    <div class="pv-actions"><button type="button" class="btn btn-primary" data-close="1">تمام، متابعة</button></div>`;
+  const im = m.querySelector('.pv-logo img');
+  let i = 0;
+  im.addEventListener('error', () => { i++; if (i < LOGO_CANDIDATES.length) im.src = LOGO_CANDIDATES[i]; else im.parentNode.classList.add('nologo'); });
+  m.classList.add('open');
 }
 
 /* ──────────────── حفظ المسودة ──────────────── */
 const DRAFT_KEY = 'sabbaq-registration-draft';
-const NO_SAVE = ['website', 'formStartTime', 'agree', 'timeWindow', 'schedDays'];
+const NO_SAVE = ['website', 'formStartTime', 'agree', 'timeWindow', 'schedDays', 'aiConsent'];
 
 function saveDraft() {
   try {
@@ -1002,7 +1087,19 @@ function saveDraft() {
       else if (el.value) data[el.name] = el.value;
     });
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: state.step, data }));
-  } catch (_) {}
+    flashSaved(Object.keys(data).length > 0);
+  } catch (_) {}   // لو التخزين فشل ما نظهرش التأكيد
+}
+
+let _touched = false, _savedT;
+document.addEventListener('input', () => { _touched = true; }, { capture: true, once: true });
+function flashSaved(hasData) {
+  if (!_touched || !hasData) return;          // مفيش تأكيد عند التحميل أو قبل ما المستخدم يكتب
+  const pill = document.getElementById('savedPill');
+  if (!pill) return;
+  pill.classList.add('show');
+  clearTimeout(_savedT);
+  _savedT = setTimeout(() => pill.classList.remove('show'), 2000);
 }
 
 function setFieldValue(name, value) {
@@ -1074,6 +1171,7 @@ function collectData() {
     arabicReading: val('arabicReading'),
     tajweed:       val('tajweed'),
     notes:         val('notes'),
+    aiConsent:     (document.getElementById('aiConsent') && document.getElementById('aiConsent').checked) ? 'yes' : 'no',
     residence:     val('residence'),
     pkg:           val('package'),
     timeSlot:      val('timeSlot'),
@@ -1221,21 +1319,18 @@ form.addEventListener('keydown', (e) => {
 /* ──────────────── التشغيل ──────────────── */
 (function init() {
 
-// توحيد رابط الشعار في جميع مواضع ظهوره
-document.querySelectorAll(
-  'img[alt="شعار أكاديمية السَّبَّاق"]'
-).forEach(img => {
-  img.parentNode.classList.remove('nologo');
-  img.src = LOGO_URL;
+// تحميل الشعار بسلسلة بدائل (موبايل/Safari أحيانًا يرفض رابط Drive)
+document.querySelectorAll('.logo-wrap img').forEach(img => {
+  let i = 0;
+  const wrap = img.parentNode;
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => {
+    i++;
+    if (i < LOGO_CANDIDATES.length) img.src = LOGO_CANDIDATES[i];
+    else wrap.classList.add('nologo');
+  });
+  img.src = LOGO_CANDIDATES[0];
 });
-
-// تحديث أيقونة الموقع
-const favicon = document.querySelector('link[rel="icon"]');
-if (favicon) favicon.href = LOGO_URL;
-
-// تحديث صورة المشاركة
-const ogImage = document.querySelector('meta[property="og:image"]');
-if (ogImage) ogImage.content = LOGO_URL;
 
   // بدء النموذج
   document.getElementById('formStartTime').value = Date.now();
