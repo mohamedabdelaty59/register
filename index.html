@@ -373,6 +373,17 @@ body{
 .pv-note{margin:14px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .pv-actions{margin-top:12px;text-align:center}
 @media(max-width:520px){.saved-pill{top:-26px;font-size:11px}}
+
+.succ-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 6px;max-width:560px}
+.succ-actions .btn{text-decoration:none}
+.succ-actions #addAnotherBtn{flex:1 1 100%}
+.addhint{font-size:12.5px !important;margin-top:4px !important}
+.sent-list{max-width:420px;margin:12px auto 0;text-align:right;background:rgba(92,107,60,.06);border:1px solid rgba(92,107,60,.18);border-radius:14px;padding:10px 14px;font-size:13.5px;color:var(--olive-dark)}
+.sent-list ul{list-style:none;margin:6px 0 0;padding:0}
+.sent-list li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed var(--line)}
+.sent-list code{font-family:inherit;font-weight:800;color:var(--gold)}
+@media(max-width:520px){.succ-actions .btn{flex:1 1 100%;justify-content:center}}
+.toast.ok{background:var(--ok)}
 </style>
 </head>
 <body>
@@ -704,6 +715,15 @@ body{
         ⏳ حالة الطلب: قيد المراجعة
       </p>
       <div class="req-id" id="requestIdBox"></div>
+      <div class="sent-list hidden" id="sentList"></div>
+
+      <div class="succ-actions">
+        <button type="button" class="btn btn-primary" id="addAnotherBtn">➕ تسجيل طالب آخر (أخ / أخت)</button>
+        <button type="button" class="btn btn-ghost" id="viewCardBtn">🪪 عرض بطاقة الطلب</button>
+        <button type="button" class="btn btn-ghost" id="copyRefBtn">📋 نسخ رقم الطلب</button>
+        <a class="btn btn-ghost hidden" id="waBtn" target="_blank" rel="noopener">💬 تواصل معنا على واتساب</a>
+      </div>
+      <p class="addhint">بيانات ولي الأمر والعنوان ستُحفظ في الطلب التالي، وتحتاج فقط لبيانات الطالب الجديد.</p>
 
       <div class="next-step">
         <h3>📋 الخطوات القادمة</h3>
@@ -814,6 +834,9 @@ const packageList  = document.getElementById('packageList');
 const timeList     = document.getElementById('timeList');
 
 const state = { step: 1 };
+const WHATSAPP_NUMBER = '';   // رقم واتساب الأكاديمية بصيغة دولية بدون + (مثال: 201012345678) — اتركه فارغًا لإخفاء الزر
+const submitted = [];          // الطلبات المرسلة في هذه الجلسة
+let _lastSubmit = null;
 
 /* ──────────────── التنقل ──────────────── */
 function renderStepper() {
@@ -1039,7 +1062,8 @@ function buildSummary() {
   if (pb) pb.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openPreviewCard(); });
 }
 
-function openPreviewCard() {
+function openPreviewCard(src) {
+  const d = src || { studentName: val('studentName'), parentName: val('parentName'), grade: val('grade'), package: val('package'), timeSlot: val('timeSlot'), residence: val('residence') };
   let m = document.getElementById('previewModal');
   if (!m) {
     m = document.createElement('div');
@@ -1058,12 +1082,13 @@ function openPreviewCard() {
         <div><strong>أكاديمية السَّبَّاق</strong><small>لتعليم القرآن الكريم</small></div>
         <em>طلب تسجيل</em>
       </div>
-      <h3>${esc(val('studentName'))}</h3>
-      ${row('ولي الأمر', val('parentName'))}
-      ${row('المستوى', val('grade'))}
-      ${row('الباقة', val('package'))}
-      ${row('الموعد المفضل', val('timeSlot'))}
-      ${row('مكان الإقامة', val('residence'))}
+      <h3>${esc(d.studentName || '')}</h3>
+      ${row('رقم الطلب', d.ref)}
+      ${row('ولي الأمر', d.parentName)}
+      ${row('المستوى', d.grade)}
+      ${row('الباقة', d.package || d.pkg)}
+      ${row('الموعد المفضل', d.timeSlot)}
+      ${row('مكان الإقامة', d.residence)}
       ${row('تاريخ الطلب', today)}
       <p class="pv-note">هذه معاينة لطلب التسجيل قبل الإرسال، وليست إثبات قبول.</p>
     </div>
@@ -1135,8 +1160,9 @@ function clearDraft() {
 
 /* ──────────────── تنبيه ──────────────── */
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, ok) {
   const t = document.getElementById('toast');
+  t.classList.toggle('ok', !!ok);
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
@@ -1209,6 +1235,8 @@ async function submitForm() {
       || result.studentId
       || 'STU-NEW';
 
+    _lastSubmit = Object.assign({}, data, { ref });
+    submitted.push({ ref, name: data.studentName });
     showSuccess(ref);
 
   } catch (err) {
@@ -1225,6 +1253,18 @@ function showSuccess(requestId) {
   successArea.classList.remove('hidden');
   document.getElementById('requestIdBox').textContent =
     requestId ? '🆔 رقم الطلب: ' + requestId : 'تم تسجيل طلبكم';
+  const sl = document.getElementById('sentList');
+  if (submitted.length > 1) {
+    sl.innerHTML = '<b>الطلبات المرسلة في هذه الجلسة (' + submitted.length + '):</b><ul>' +
+      submitted.map(s => `<li><span>${esc(s.name)}</span><code>${esc(s.ref)}</code></li>`).join('') + '</ul>';
+    sl.classList.remove('hidden');
+  } else { sl.classList.add('hidden'); }
+  const wa = document.getElementById('waBtn');
+  if (WHATSAPP_NUMBER) {
+    const msg = 'السلام عليكم، أرسلت طلب تسجيل برقم ' + requestId + (_lastSubmit && _lastSubmit.studentName ? ' للطالب ' + _lastSubmit.studentName : '');
+    wa.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+    wa.classList.remove('hidden');
+  }
   window.scrollTo({ top: document.getElementById('regCard').offsetTop - 80, behavior: 'smooth' });
 }
 
@@ -1316,6 +1356,44 @@ form.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') e.preventDefault();
 });
 
+/* ──────────────── تسجيل طالب آخر ──────────────── */
+const KEEP_FOR_SIBLING = ['parentName', 'relation', 'parentPhone', 'parentWhatsapp', 'parentEmail',
+                          'governorate', 'city', 'address', 'residence', 'website', 'formStartTime'];
+
+function addAnotherStudent() {
+  form.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
+    if (KEEP_FOR_SIBLING.includes(el.name)) return;
+    if (el.type === 'radio') el.checked = false;
+    else if (el.type === 'checkbox') el.checked = (el.name === 'aiConsent');
+    else if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else el.value = '';
+  });
+  const region = val('residence');
+  if (region) { renderPackages(region); renderTimes(region); }   // يصفّر الباقة والموعد
+  syncSelected(form);
+  form.querySelectorAll('.field.error').forEach(f => f.classList.remove('error'));
+  document.getElementById('formStartTime').value = Date.now();   // فحص السبام يبدأ من جديد
+  document.getElementById('draftNote').classList.add('hidden');
+
+  successArea.classList.add('hidden');
+  formArea.classList.remove('hidden');
+  submitBtn.disabled = false;
+  if (window._submitHTML) submitBtn.innerHTML = window._submitHTML;
+  state.step = 2;                                                // بيانات ولي الأمر محفوظة → ابدأ من الطالب
+  showStep(true);
+  showToast('✅ بيانات ولي الأمر محفوظة — أدخل بيانات الطالب الجديد', true);
+}
+
+document.getElementById('addAnotherBtn').addEventListener('click', addAnotherStudent);
+document.getElementById('viewCardBtn').addEventListener('click', () => openPreviewCard(_lastSubmit ? Object.assign({}, _lastSubmit) : null));
+document.getElementById('copyRefBtn').addEventListener('click', async () => {
+  const ref = _lastSubmit && _lastSubmit.ref; if (!ref) return;
+  try { await navigator.clipboard.writeText(ref); }
+  catch (_) { const t = document.createElement('textarea'); t.value = ref; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
+  const b = document.getElementById('copyRefBtn'); const o = b.textContent;
+  b.textContent = '✅ تم النسخ'; setTimeout(() => { b.textContent = o; }, 1800);
+});
+
 /* ──────────────── التشغيل ──────────────── */
 (function init() {
 
@@ -1332,6 +1410,7 @@ document.querySelectorAll('.logo-wrap img').forEach(img => {
   img.src = LOGO_CANDIDATES[0];
 });
 
+  window._submitHTML = submitBtn.innerHTML;
   // بدء النموذج
   document.getElementById('formStartTime').value = Date.now();
 
