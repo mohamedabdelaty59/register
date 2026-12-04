@@ -384,6 +384,21 @@ body{
 .sent-list code{font-family:inherit;font-weight:800;color:var(--gold)}
 @media(max-width:520px){.succ-actions .btn{flex:1 1 100%;justify-content:center}}
 .toast.ok{background:var(--ok)}
+
+.track-link{display:inline-block;margin-top:14px;background:none;border:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--olive);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.trk-res{margin-top:14px;padding:14px;border-radius:14px;background:rgba(92,107,60,.07);border:1px solid rgba(92,107,60,.2);text-align:center}
+.trk-res.stage0,.trk-res.stage-1{background:#fdf1ef;border-color:#f0c9c4}
+.trk-name{font-family:'Amiri',serif;font-size:20px;color:var(--olive-dark)}
+.trk-label{display:inline-block;margin:4px 0 10px;padding:4px 14px;border-radius:999px;background:var(--olive);color:#fff;font-weight:800;font-size:13px}
+.trk-res p{margin:10px 0 0;font-size:13.5px;color:var(--ink)}
+.trk-steps{list-style:none;display:flex;justify-content:space-between;gap:6px;margin:8px 0 0;padding:0}
+.trk-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--muted);position:relative}
+.trk-steps li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:#EFEBE1}
+.trk-steps li.done i{background:var(--ok);color:#fff}
+.trk-steps li.now i{background:var(--gold);color:#fff;box-shadow:0 0 0 4px rgba(201,162,39,.2)}
+.trk-steps li.now span,.trk-steps li.done span{color:var(--olive-dark);font-weight:800}
+.trk-err{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fdf1ef;color:var(--err);font-size:13.5px;font-weight:700}
+#trackModal .pv-actions{display:flex;gap:10px;justify-content:center}
 </style>
 </head>
 <body>
@@ -409,6 +424,7 @@ body{
     <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد. املأ البيانات، وسيتواصل معك فريق شؤون الطلاب لتأكيد المقعد والموعد.</p>
     <div class="ornament" aria-hidden="true"><i>✦</i></div>
     <div class="hadith">«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»<small>رواه البخاري</small></div>
+    <button type="button" class="track-link" id="openTrack">🔎 لديك طلب سابق؟ تتبّع حالته</button>
     <div class="chips">
       <span>📖 حلقات عن بُعد</span><span>🕐 مواعيد مرنة</span><span>📝 تقارير متابعة لولي الأمر</span><span>⏱️ التسجيل في دقائق</span>
     </div>
@@ -450,7 +466,8 @@ body{
 
             <div class="field">
               <label for="parentPhone">رقم هاتف ولي الأمر الأساسي <span class="req">*</span></label>
-              <input id="parentPhone" name="parentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+              <input id="parentPhone" name="parentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx  أو  +966xxxxxxxxx" required>
+              <small class="hint">داخل مصر: 01xxxxxxxxx — خارج مصر: ابدأ بـ + ثم رمز الدولة.</small>
             </div>
 
             <div class="field">
@@ -460,9 +477,9 @@ body{
             </div>
 
             <div class="field">
-              <label for="parentEmail">البريد الإلكتروني</label>
-              <input id="parentEmail" name="parentEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com">
-              <small class="hint">اختياري — يُستخدم لإرسال تأكيد الطلب وتفاصيل التفعيل.</small>
+              <label for="parentEmail">البريد الإلكتروني <span class="req">*</span></label>
+              <input id="parentEmail" name="parentEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" required data-msg="البريد الإلكتروني مطلوب — عليه يصلك تأكيد الطلب وبريد التفعيل">
+              <small class="hint">عليه يصلك تأكيد الطلب، ثم بريد التفعيل بالاشتراك وطرق السداد.</small>
             </div>
           </div>
         </section>
@@ -720,6 +737,7 @@ body{
       <div class="succ-actions">
         <button type="button" class="btn btn-primary" id="addAnotherBtn">➕ تسجيل طالب آخر (أخ / أخت)</button>
         <button type="button" class="btn btn-ghost" id="viewCardBtn">🪪 عرض بطاقة الطلب</button>
+        <button type="button" class="btn btn-ghost" id="trackBtn">🔎 تتبّع حالة الطلب</button>
         <button type="button" class="btn btn-ghost" id="copyRefBtn">📋 نسخ رقم الطلب</button>
         <a class="btn btn-ghost hidden" id="waBtn" target="_blank" rel="noopener">💬 تواصل معنا على واتساب</a>
       </div>
@@ -728,7 +746,7 @@ body{
       <div class="next-step">
         <h3>📋 الخطوات القادمة</h3>
         <ol>
-          <li>ستصلك رسالة ترحيب على بريدك الإلكتروني (إن أدخلته) تؤكد استلام الطلب.</li>
+          <li>ستصلك رسالة ترحيب على بريدك الإلكتروني تؤكد استلام الطلب.</li>
           <li>سيتواصل معك فريق شؤون الطلاب لتأكيد المقعد والموعد.</li>
           <li>بعد التأكيد يصلك بريد التفعيل بقيمة الاشتراك ورسوم المقابلة الفنية وطرق السداد.</li>
           <li>بعد السداد تبدأ حلقاتك بإذن الله.</li>
@@ -763,7 +781,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwkIVq4hqxaJefaibQbhclaCqaGa2iqPqSd57xwBOK4wSMcubBCti2JdH79fzUSnM2N/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzcCe3rzMRE5c3O8iZQ11FHfA6BKiQPnPmtY-kDzP-N6sdpsHB6Hryqd4jHiBvNzBtl/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -817,6 +835,28 @@ const WINDOWS = {
   ]
 };
 
+/* 📞 توحيد/تحقق الهاتف — نفس منطق الباك */
+function normalizePhone(raw, residence) {
+  let t = String(raw || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();
+  const intl = /^(\+|00)/.test(t.replace(/[\s\-()]/g, ''));
+  let d = t.replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  let m;
+  if ((m = d.match(/^20(1[0125]\d{8})$/))) return { ok: true, value: '0' + m[1], kind: 'eg' };
+  if (!intl && (m = d.match(/^0?(1[0125]\d{8})$/))) return { ok: true, value: '0' + m[1], kind: 'eg' };
+  if (intl && /^[1-9]\d{7,14}$/.test(d)) {
+    if (residence === 'داخل مصر') return { ok: false, reason: 'EG_ONLY' };
+    return { ok: true, value: '+' + d, kind: 'intl' };
+  }
+  return { ok: false, reason: 'FORMAT' };
+}
+const PHONE_MSG = 'رقم غير صحيح. مصر: 01xxxxxxxxx — خارج مصر: ابدأ بـ + ثم رمز الدولة (مثال +966501234567)';
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (!el || (el.id !== 'parentPhone' && el.id !== 'parentWhatsapp')) return;
+  const r = normalizePhone(el.value, '');
+  if (r.ok) el.value = r.value;     // تنظيف المسافات و+20 تلقائيًا
+});
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 const PHONE_RE = /^[+٠-٩\d][\d\s\-()]{7,17}$/;
 
@@ -905,8 +945,26 @@ function validateStep(stepEl) {
     const v = (inp.value || '').trim();
     if (!v) { setErr(inp, inp.dataset.msg || 'هذا الحقل مطلوب'); ok = false; return; }
     if (inp.type === 'email' && !EMAIL_RE.test(v)) { setErr(inp, 'صيغة البريد الإلكتروني غير صحيحة'); ok = false; return; }
-    if (inp.type === 'tel' && !PHONE_RE.test(v)) { setErr(inp, 'صيغة رقم الهاتف غير صحيحة'); ok = false; }
+    if (inp.type === 'tel' && !normalizePhone(v, '').ok) { setErr(inp, PHONE_MSG); ok = false; }
   });
+
+  // واتساب اختياري لكن لو اتكتب لازم يكون صحيحًا
+  const wa = stepEl.querySelector('#parentWhatsapp');
+  if (wa && wa.value.trim() && !normalizePhone(wa.value, '').ok) { setErr(wa, PHONE_MSG); ok = false; }
+
+  // فحص الهاتف مقابل مكان الإقامة (يُحدَّد في خطوة الباقة)
+  if (ok && stepEl.dataset.step === '4') {
+    const res = val('residence'), phone = val('parentPhone');
+    const r = normalizePhone(phone, res);
+    if (!r.ok) {
+      ok = false;
+      const msg = r.reason === 'EG_ONLY' ? 'اخترت الإقامة داخل مصر — أدخل رقمًا مصريًا 01xxxxxxxxx' : PHONE_MSG;
+      showToast(msg);
+      state.step = 1; showStep();
+      setTimeout(() => { const p = document.getElementById('parentPhone'); if (p) setErr(p, msg); }, 60);
+      return false;
+    }
+  }
 
   if (!ok) {
     const firstErr = stepEl.querySelector('.field.error');
@@ -1182,8 +1240,8 @@ function collectData() {
   return {
     parentName:    val('parentName'),
     studentName:   val('studentName'),
-    phone:         val('parentPhone'),
-    whatsapp:      val('parentWhatsapp') || val('parentPhone'),
+    phone:         (normalizePhone(val('parentPhone'), val('residence')).value || val('parentPhone')),
+    whatsapp:      (normalizePhone(val('parentWhatsapp') || val('parentPhone'), val('residence')).value || val('parentWhatsapp') || val('parentPhone')),
     email:         val('parentEmail'),
     dob:           val('dob'),
     gender:        val('gender'),
@@ -1237,6 +1295,7 @@ async function submitForm() {
 
     _lastSubmit = Object.assign({}, data, { ref });
     submitted.push({ ref, name: data.studentName });
+    try { localStorage.setItem(LAST_REF_KEY, ref); } catch (_) {}
     showSuccess(ref);
 
   } catch (err) {
@@ -1392,6 +1451,76 @@ document.getElementById('copyRefBtn').addEventListener('click', async () => {
   catch (_) { const t = document.createElement('textarea'); t.value = ref; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
   const b = document.getElementById('copyRefBtn'); const o = b.textContent;
   b.textContent = '✅ تم النسخ'; setTimeout(() => { b.textContent = o; }, 1800);
+});
+
+
+/* ──────────────── تتبّع حالة الطلب ──────────────── */
+const LAST_REF_KEY = 'sabbaq-last-ref';
+function openTrack(prefill) {
+  let m = document.getElementById('trackModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'trackModal'; m.className = 'pv-modal';
+    m.innerHTML = `<div class="pv-backdrop" data-close="1"></div>
+      <div class="pv-sheet" role="dialog" aria-modal="true" aria-label="تتبّع حالة الطلب">
+        <div class="pv-card">
+          <h3 style="margin-top:6px">🔎 تتبّع حالة الطلب</h3>
+          <p class="pv-note" style="text-align:right;margin:0 0 12px">أدخل رقم الطلب (يظهر بعد الإرسال) ورقم الهاتف الذي سجّلت به.</p>
+          <div class="field"><label for="trkRef">رقم الطلب</label><input id="trkRef" type="text" inputmode="text" autocomplete="off" placeholder="REQ-0017"></div>
+          <div class="field"><label for="trkPhone">رقم الهاتف</label><input id="trkPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+          <div id="trkOut" role="status" aria-live="polite"></div>
+        </div>
+        <div class="pv-actions"><button type="button" class="btn btn-primary" id="trkGo">بحث</button>
+          <button type="button" class="btn btn-ghost" data-close="1">إغلاق</button></div>
+      </div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.remove('open'); });
+    document.getElementById('trkGo').addEventListener('click', runTrack);
+    m.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runTrack(); } });
+  }
+  let ref = '';
+  try { ref = localStorage.getItem(LAST_REF_KEY) || ''; } catch (_) {}
+  const r = document.getElementById('trkRef'), p = document.getElementById('trkPhone');
+  if (prefill && prefill.ref) r.value = prefill.ref; else if (!r.value) r.value = ref;
+  if (prefill && prefill.phone) p.value = prefill.phone;
+  document.getElementById('trkOut').innerHTML = '';
+  m.classList.add('open');
+  setTimeout(() => (r.value ? p : r).focus({ preventScroll: true }), 200);
+}
+
+async function runTrack() {
+  const out = document.getElementById('trkOut'), btn = document.getElementById('trkGo');
+  const ref = document.getElementById('trkRef').value.trim();
+  const phone = document.getElementById('trkPhone').value.trim();
+  if (!ref || !phone) { out.innerHTML = '<div class="trk-err">أدخل رقم الطلب ورقم الهاتف.</div>'; return; }
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'جارٍ البحث...';
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'trackRegistration', data: { ref, phone } })
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'تعذّر البحث');
+    const d = j.data;
+    try { localStorage.setItem(LAST_REF_KEY, ref); } catch (_) {}
+    const labels = ['قيد المراجعة', 'تم تأكيد المقعد', 'تم التفعيل'];
+    const timeline = d.stage >= 1 ? '<ol class="trk-steps">' + labels.map((l, i) => {
+      const n = i + 1, cls = n < d.stage || d.stage === 3 ? 'done' : (n === d.stage ? 'now' : '');
+      return `<li class="${cls}"><i>${cls === 'done' ? '✓' : n}</i><span>${l}</span></li>`;
+    }).join('') + '</ol>' : '';
+    out.innerHTML = `<div class="trk-res stage${d.stage}">
+      <div class="trk-name">${esc(d.student || '')}</div>
+      <div class="trk-label">${esc(d.label)}</div>${timeline}
+      <p>${esc(d.message)}</p></div>`;
+  } catch (err) {
+    out.innerHTML = '<div class="trk-err">' + esc(err.message === 'Failed to fetch' ? 'تحقق من اتصال الإنترنت وحاول مرة أخرى.' : err.message) + '</div>';
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+document.getElementById('openTrack').addEventListener('click', () => openTrack());
+document.getElementById('trackBtn').addEventListener('click', () => {
+  openTrack(_lastSubmit ? { ref: _lastSubmit.ref, phone: _lastSubmit.phone } : null);
 });
 
 /* ──────────────── التشغيل ──────────────── */
