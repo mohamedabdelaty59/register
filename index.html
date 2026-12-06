@@ -399,6 +399,56 @@ body{
 .trk-steps li.now span,.trk-steps li.done span{color:var(--olive-dark);font-weight:800}
 .trk-err{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fdf1ef;color:var(--err);font-size:13.5px;font-weight:700}
 #trackModal .pv-actions{display:flex;gap:10px;justify-content:center}
+
+/* ===== v13.0: خدمات متعددة ===== */
+.news{background:var(--olive-dark);color:#fff;font-size:13.5px;font-weight:700;position:relative;z-index:5}
+.news.hidden{display:none}
+.news .container{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 0}
+.news-tag{flex:none;background:var(--gold);color:#2a2306;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:900}
+.news-text{flex:1;min-width:0;transition:opacity .35s;line-height:1.6}
+.news-text a{color:#fff;text-decoration:underline}
+.news.t-تنبيه{background:#7a4a0c}.news.t-نجاح{background:#1f6b43}
+.news-dots{flex:none;display:flex;gap:5px}
+.news-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
+.news-dots i.on{background:#fff}
+.svc-wrap{padding:30px 0 10px}
+.svc-wrap h2{font-family:'Amiri',serif;font-size:28px;text-align:center;color:var(--olive-dark);margin:0 0 6px}
+.svc-sub{text-align:center;color:var(--muted);margin:0 0 22px;font-size:14.5px}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.svc-grid{grid-template-columns:1fr}}
+.svc-card{position:relative;text-align:start;background:#fff;border:1.6px solid var(--line);border-radius:var(--radius);padding:22px 20px;cursor:pointer;font:inherit;color:inherit;transition:.2s;display:flex;flex-direction:column;gap:8px}
+.svc-card:hover{border-color:var(--olive);transform:translateY(-2px);box-shadow:0 14px 30px rgba(92,107,60,.14)}
+.svc-card:focus-visible{outline:2.5px solid rgba(92,107,60,.5);outline-offset:2px}
+.svc-ico{font-size:30px}
+.svc-card h3{margin:0;font-size:18px;color:var(--olive-dark)}
+.svc-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.8}
+.svc-badge{align-self:flex-start;margin-top:4px;background:rgba(201,162,39,.16);color:#7a5d0a;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800}
+.svc-go{margin-top:auto;color:var(--olive);font-weight:800;font-size:14px;padding-top:6px}
+.back-svc{margin:18px 0 0;background:none;border:0;color:var(--olive-dark);font:inherit;font-weight:800;cursor:pointer;padding:6px 2px}
+.back-svc.hidden{display:none}
+.fri-box{margin-top:16px;padding:14px 16px;border:1.6px dashed var(--gold);border-radius:14px;background:#fffbea;font-size:13.5px;line-height:1.9}
+.fri-box b{color:#7a5d0a}
+.fri-box label{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;cursor:pointer}
+.fri-box input[type=text]{margin-top:8px;width:100%;padding:10px 12px;border:1.6px solid var(--line);border-radius:12px;font:inherit}
+.mini-card.off{opacity:.45;cursor:not-allowed}
+.tz-note{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.sl-day{margin-top:14px}
+.sl-day>b{display:block;margin-bottom:8px;color:var(--olive-dark)}
+.sl-times{display:flex;flex-wrap:wrap;gap:10px}
+.sl-chip{padding:10px 16px;border:1.6px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:800;cursor:pointer}
+.sl-chip:hover:not(:disabled){border-color:var(--olive)}
+.sl-chip.sel{border-color:var(--olive);background:rgba(92,107,60,.1);color:var(--olive-dark)}
+.sl-chip:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.price-box{display:inline-block;margin:6px 0 14px;padding:8px 16px;border-radius:12px;background:rgba(201,162,39,.14);color:#6b500a;font-weight:900}
+.crs-card{display:block;text-align:start;padding:16px 18px}
+.crs-card .mini-title{font-size:16px}
+.crs-meta{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.8}
+.svc-done{text-align:center;padding:10px 4px}
+.svc-done .big{font-size:46px}
+.svc-done .ref{display:inline-block;margin:10px 0;padding:8px 18px;border-radius:12px;background:rgba(92,107,60,.1);font-weight:900;letter-spacing:.5px}
+.svc-done p{line-height:1.9;color:var(--ink)}
+.closed-note{margin:12px 0;padding:12px 14px;border-radius:12px;background:#fdf1ef;color:var(--err);font-weight:800;font-size:14px}
+.hp-wrap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -416,12 +466,16 @@ body{
   </div>
 </header>
 
+<div class="news hidden" id="newsBar" role="region" aria-label="إعلانات الأكاديمية"><div class="container">
+  <span class="news-tag">📣 إعلان</span><span class="news-text" id="newsText" aria-live="polite"></span><span class="news-dots" id="newsDots" aria-hidden="true"></span>
+</div></div>
+
 <section class="hero">
   <div class="container">
     <span class="logo-wrap hero-logo"><img fetchpriority="high" src="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb" alt="شعار أكاديمية السَّبَّاق" decoding="async" referrerpolicy="no-referrer"><b class="fb">س</b></span>
     <span class="eyebrow">التسجيل الإلكتروني</span>
     <h1>رحلتك مع القرآن <em>تبدأ من هنا</em></h1>
-    <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد. املأ البيانات، وسيتواصل معك فريق شؤون الطلاب لتأكيد المقعد والموعد.</p>
+    <p>سجّل ابنك في حلقات تحفيظ القرآن الكريم عن بُعد، أو احجز استشارة مع الأكاديمية، أو انضم إلى الكورسات التدريبية لأولياء الأمور.</p>
     <div class="ornament" aria-hidden="true"><i>✦</i></div>
     <div class="hadith">«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»<small>رواه البخاري</small></div>
     <button type="button" class="track-link" id="openTrack">🔎 لديك طلب سابق؟ تتبّع حالته</button>
@@ -432,7 +486,19 @@ body{
 </section>
 
 <main class="container">
-  <div class="card" id="regCard">
+  <section class="svc-wrap" id="services">
+    <h2>اختر الخدمة التي تحتاجها</h2>
+    <p class="svc-sub">كل الخدمات من مكان واحد، وجميع المواعيد بتوقيت القاهرة.</p>
+    <div class="svc-grid">
+      <button type="button" class="svc-card" data-go="lesson"><span class="svc-ico">📖</span><h3>تسجيل طالب في الحلقات</h3><p>حلقات فردية عن بُعد (ساعة لكل طالب) بمواعيد تختارها من المتاح.</p><span class="svc-badge" id="bdgLesson">حلقات فردية</span><span class="svc-go">ابدأ التسجيل ←</span></button>
+      <button type="button" class="svc-card" data-go="consult"><span class="svc-ico">🎙️</span><h3>حجز استشارة</h3><p>جلسة استشارية مدتها ساعة عبر Zoom مع الأكاديمية.</p><span class="svc-badge" id="bdgConsult">ساعة · Zoom</span><span class="svc-go">احجز موعدك ←</span></button>
+      <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
+    </div>
+  </section>
+  <button type="button" class="back-svc hidden" id="backSvc">← كل الخدمات</button>
+
+  <div class="card hidden" id="regCard">
+   <div class="closed-note hidden" id="regClosed">التسجيل في الحلقات مغلق مؤقتًا. تابع الإعلانات أو تواصل مع الإدارة.</div>
 
     <div id="formArea">
       <div class="stepper" id="stepper"></div>
@@ -648,7 +714,7 @@ body{
 
           <div class="field" style="margin-top:22px">
             <span class="group-label">المواعيد المناسبة للحلقات <span class="req">*</span></span>
-            <div id="timeList"><div class="empty-hint">يرجى اختيار مكان الإقامة لعرض المواعيد المتاحة.</div></div>
+            <div id="timeList"><div class="empty-hint">جارٍ تحميل المواعيد المتاحة...</div></div>
             <input type="hidden" name="timeSlot" id="timeSlot" required data-msg="اختر الفترة الزمنية ثم الأيام المناسبة">
           </div>
 
@@ -755,6 +821,46 @@ body{
     </div>
 
   </div>
+
+  <div class="card hidden" id="consultCard">
+    <div id="consultForm">
+      <h2 class="step-title">حجز استشارة</h2>
+      <p class="step-sub">جلسة مدتها ساعة عبر Zoom. اختر الموعد، وبعد السداد يؤكد الفريق الحجز ويرسل لك الرابط.</p>
+      <div class="closed-note hidden" id="consultClosed">حجز الاستشارات مغلق مؤقتًا.</div>
+      <span class="price-box" id="consultPrice"></span>
+      <div class="field"><span class="group-label">اختر الموعد <span class="req">*</span></span><div id="consultSlots"><div class="empty-hint">جارٍ تحميل المواعيد...</div></div></div>
+      <div class="grid" style="margin-top:18px">
+        <div class="field"><label for="cName">الاسم <span class="req">*</span></label><input id="cName" type="text" autocomplete="name"></div>
+        <div class="field"><label for="cPhone">رقم الهاتف <span class="req">*</span></label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="field full"><label for="cEmail">البريد الإلكتروني <span class="req">*</span></label><input id="cEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+        <div class="field full"><label for="cTopic">موضوع الاستشارة <span class="req">*</span></label><input id="cTopic" type="text" maxlength="200"></div>
+        <div class="field full"><label for="cDetails">تفاصيل (اختياري)</label><textarea id="cDetails" maxlength="1000"></textarea></div>
+      </div>
+      <div class="hp-wrap" aria-hidden="true"><input type="text" id="cWebsite" tabindex="-1" autocomplete="off"></div>
+      <div class="nav" style="margin-top:20px"><button type="button" class="btn btn-primary" id="consultSubmit">تأكيد الحجز</button></div>
+    </div>
+    <div class="svc-done hidden" id="consultDone"></div>
+  </div>
+
+  <div class="card hidden" id="courseCard">
+    <div id="courseForm">
+      <h2 class="step-title">الكورسات التدريبية</h2>
+      <p class="step-sub">للأولياء أنفسهم. اختر الكورس وسجّل بياناتك، وبعد التحويل يؤكد الفريق مقعدك.</p>
+      <div class="closed-note hidden" id="courseClosed">التسجيل في الكورسات مغلق مؤقتًا.</div>
+      <div id="courseList"><div class="empty-hint">جارٍ تحميل الكورسات...</div></div>
+      <div id="courseFields" class="hidden">
+        <div class="grid" style="margin-top:18px">
+          <div class="field"><label for="kName">الاسم <span class="req">*</span></label><input id="kName" type="text" autocomplete="name"></div>
+          <div class="field"><label for="kPhone">رقم الهاتف <span class="req">*</span></label><input id="kPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+          <div class="field full"><label for="kEmail">البريد الإلكتروني <span class="req">*</span></label><input id="kEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+          <div class="field full"><label for="kNotes">ملاحظات (اختياري)</label><textarea id="kNotes" maxlength="500"></textarea></div>
+        </div>
+        <div class="hp-wrap" aria-hidden="true"><input type="text" id="kWebsite" tabindex="-1" autocomplete="off"></div>
+        <div class="nav" style="margin-top:20px"><button type="button" class="btn btn-primary" id="courseSubmit">تأكيد التسجيل</button></div>
+      </div>
+    </div>
+    <div class="svc-done hidden" id="courseDone"></div>
+  </div>
 </main>
 
 <div class="toast" id="toast" role="alert"></div>
@@ -781,7 +887,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxw9dsCRPZak2bPW8Fnx2GLVZ3RbSMqiVTb4urKS7MzQRODUOnMUOGAlWBfAwEkgoiS/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzcCe3rzMRE5c3O8iZQ11FHfA6BKiQPnPmtY-kDzP-N6sdpsHB6Hryqd4jHiBvNzBtl/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -824,16 +930,9 @@ const PACKAGES = {
 /* 🕐 المواعيد: نافذة زمنية + أيام (عدد الأيام = عدد حلقات الباقة ÷ 4 — نفس قاعدة النظام الرئيسي) */
 const DAY_ORDER = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 const WEEKDAYS  = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
-const WINDOWS = {
-  'داخل مصر': [
-    { id: 'eve', label: 'مسائي — من 6:00 م إلى 9:00 م', time: 'من 6:00 م إلى 9:00 م', days: WEEKDAYS },
-    { id: 'fri', label: 'الجمعة — من 2:00 ظ إلى 7:00 م', time: 'من 2:00 ظ إلى 7:00 م', days: ['الجمعة'] }
-  ],
-  'خارج مصر': [
-    { id: 'eve', label: 'مسائي — من 9:00 م إلى 11:00 م', time: 'من 9:00 م إلى 11:00 م', days: WEEKDAYS },
-    { id: 'fri', label: 'الجمعة — من 4:30 ص إلى 8:00 ص', time: 'من 4:30 ص إلى 8:00 ص', days: ['الجمعة'] }
-  ]
-};
+const FALLBACK_SLOTS = [];
+WEEKDAYS.forEach(d => [['6:00 م','7:00 م'],['7:00 م','8:00 م'],['8:00 م','9:00 م']].forEach(t => FALLBACK_SLOTS.push({ day: d, start: t[0], end: t[1], available: true })));
+let CFG = null;   // يأتي من الشيت عبر getPublicConfig
 
 /* 📞 توحيد/تحقق الهاتف — نفس منطق الباك */
 function normalizePhone(raw, residence) {
@@ -874,7 +973,7 @@ const packageList  = document.getElementById('packageList');
 const timeList     = document.getElementById('timeList');
 
 const state = { step: 1 };
-const WHATSAPP_NUMBER = '';   // رقم واتساب الأكاديمية بصيغة دولية بدون + (مثال: 201012345678) — اتركه فارغًا لإخفاء الزر
+let WHATSAPP_NUMBER = '';   // رقم واتساب الأكاديمية بصيغة دولية بدون + (مثال: 201012345678) — اتركه فارغًا لإخفاء الزر
 const submitted = [];          // الطلبات المرسلة في هذه الجلسة
 let _lastSubmit = null;
 
@@ -991,17 +1090,37 @@ function renderPackages(region) {
 function sessionsOfPackage(v) { const m = String(v || '').match(/\d+/); return m ? Number(m[0]) : 0; }
 function DAYS_WORD(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n + ' أيام'; }
 function maxDaysAllowed() { const n = sessionsOfPackage(val('package')); return n ? Math.max(1, Math.round(n / 4)) : 0; }
-function currentWindow() {
-  const region = val('residence'), id = val('timeWindow');
-  return (WINDOWS[region] || []).find(w => w.id === id) || null;
+function tMin(s) {
+  const m = String(s).match(/(\d{1,2})(?::(\d{2}))?\s*([صمظ])?/); if (!m) return 0;
+  let h = Number(m[1]); const mi = Number(m[2] || 0);
+  if (m[3] === 'م' || m[3] === 'ظ') { if (h < 12) h += 12; } else if (m[3] === 'ص' && h === 12) h = 0;
+  return h * 60 + mi;
+}
+function lessonSlots() { return (CFG && CFG.lessonSlots) || FALLBACK_SLOTS; }
+function hourGroups() {
+  const map = {};
+  lessonSlots().forEach(s => {
+    const k = s.start + '|' + s.end;
+    (map[k] = map[k] || { key: k, start: s.start, end: s.end, days: {} }).days[s.day] = !!s.available;
+  });
+  return Object.values(map).sort((x, y) => tMin(x.start) - tMin(y.start));
+}
+function currentWindow() { const k = val('timeWindow'); return hourGroups().find(g => g.key === k) || null; }
+function fridayReq() { const c = document.getElementById('friReq'); return !!(c && c.checked); }
+function fridayText() {
+  if (!fridayReq()) return '';
+  const t = (document.getElementById('friTime') || {}).value || '';
+  return '🔔 أرغب في موعد خاص يوم الجمعة' + (t.trim() ? ' — الوقت المناسب: ' + t.trim() : '');
 }
 
 /** يبني القيمة بصيغة النظام الرئيسي */
 function updateTimeSlot() {
-  const w = currentWindow();
+  const g = currentWindow();
   const days = DAY_ORDER.filter(d => form.querySelector(`input[name="schedDays"][value="${d}"]:checked`));
   const hidden = document.getElementById('timeSlot');
-  hidden.value = (w && days.length) ? `${days.join('، ')} — ${w.time}` : '';
+  if (g && days.length) hidden.value = `${days.join('، ')} — من ${g.start} إلى ${g.end}`;
+  else if (fridayReq()) hidden.value = 'الجمعة — موعد خاص حسب التنسيق';
+  else hidden.value = '';
   updateDaysHint();
 }
 
@@ -1017,51 +1136,62 @@ function updateDaysHint() {
 function renderDays() {
   const box = document.getElementById('daysBox'), grid = document.getElementById('daysGrid');
   if (!box || !grid) return;
-  const w = currentWindow();
-  if (!w) { box.classList.add('hidden'); grid.innerHTML = ''; updateTimeSlot(); return; }
-  const locked = w.days.length === 1;
-  grid.innerHTML = w.days.map(d => `
-    <label class="mini-card" style="padding:12px 8px">
-      <input type="checkbox" name="schedDays" value="${d}"${locked ? ' checked' : ''}>
-      <span class="mini-title" style="font-size:14px">${d}</span>
+  const g = currentWindow();
+  if (!g) { box.classList.add('hidden'); grid.innerHTML = ''; updateTimeSlot(); return; }
+  grid.innerHTML = DAY_ORDER.filter(d => d in g.days).map(d => `
+    <label class="mini-card${g.days[d] ? '' : ' off'}" style="padding:12px 8px">
+      <input type="checkbox" name="schedDays" value="${d}"${g.days[d] ? '' : ' disabled'}>
+      <span class="mini-title" style="font-size:14px">${d}</span>${g.days[d] ? '' : '<span class="mini-price" style="color:var(--err)">محجوز</span>'}
     </label>`).join('');
   box.classList.remove('hidden');
   syncSelected(grid);
   updateTimeSlot();
 }
 
-function renderSchedule(region) {
-  if (!region) {
-    timeList.innerHTML = '<div class="empty-hint">يرجى اختيار مكان الإقامة لعرض المواعيد المتاحة.</div>';
-    updateTimeSlot();
-    return;
-  }
-  const list = WINDOWS[region] || [];
-  timeList.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + list.map(w => `
-    <label class="mini-card" style="text-align:start;padding:14px 18px">
-      <input type="radio" name="timeWindow" value="${w.id}">
-      <span class="mini-title" style="font-size:14px">${w.label}</span>
-    </label>`).join('') + '</div>' +
+function renderSchedule() {
+  const prev = (document.getElementById('timeSlot') || {}).value || '';
+  const friChecked = fridayReq(), friVal = (document.getElementById('friTime') || {}).value || '';
+  const groups = hourGroups();
+  if (!groups.length) {
+    timeList.innerHTML = '<div class="empty-hint">لا توجد مواعيد متاحة حاليًا. تواصل مع الإدارة.</div>';
+  } else {
+    timeList.innerHTML = '<span class="group-label" style="font-size:13px">اختر الساعة المناسبة (حلقة فردية — ساعة واحدة)</span><div class="mini-grid">' + groups.map(g => {
+      const any = Object.values(g.days).some(Boolean);
+      return `<label class="mini-card${any ? '' : ' off'}" style="padding:14px 10px"><input type="radio" name="timeWindow" value="${esc(g.key)}"${any ? '' : ' disabled'}><span class="mini-title" style="font-size:14px">${esc(g.start)} – ${esc(g.end)}</span>${any ? '' : '<span class="mini-price" style="color:var(--err)">محجوزة</span>'}</label>`;
+    }).join('') + '</div>' +
     '<div id="daysBox" class="hidden" style="margin-top:16px"><span class="group-label">أيام الحلقات <small class="hint" id="daysHint" style="display:inline;margin-inline-start:6px"></small></span><div class="mini-grid" id="daysGrid" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"></div></div>';
+  }
+  const fp = (CFG && CFG.prices && CFG.prices.friday) || 499;
+  const fn = (CFG && CFG.fridayNote) || '';
+  timeList.insertAdjacentHTML('beforeend', `<div class="fri-box"><b>🌙 الجمعة</b><br>الجمعة ليست من المواعيد العادية. يمكنك طلب ساعة خاصة بسعر <b>${fp} ج.م</b> للساعة (يُحاسَب يدويًا مع الإدارة). ${esc(fn)}
+    <label><input type="checkbox" id="friReq"${friChecked ? ' checked' : ''}> أرغب في موعد خاص يوم الجمعة</label>
+    <input type="text" id="friTime" placeholder="الوقت المناسب لك (مثال: 3 م)" maxlength="60" value="${esc(friVal)}" class="${friChecked ? '' : 'hidden'}"></div>
+    <div class="tz-note">🕐 جميع المواعيد بتوقيت القاهرة.</div>`);
+  applyScheduleValue(prev);
   updateTimeSlot();
 }
 
-function renderTimes(region) { renderSchedule(region); }
+function renderTimes() { renderSchedule(); }
 
-function applyScheduleValue(str, region) {
+function applyScheduleValue(str) {
   if (!str) return;
-  const w = (WINDOWS[region] || []).find(x => str.includes(x.time));
-  if (!w) return;
-  const r = form.querySelector(`input[name="timeWindow"][value="${w.id}"]`);
-  if (!r) return;
-  r.checked = true;
-  renderDays();
-  const max = maxDaysAllowed();
-  let n = 0;
-  DAY_ORDER.forEach(d => {
-    const c = form.querySelector(`input[name="schedDays"][value="${d}"]`);
-    if (c && str.includes(d) && (!max || n < max)) { c.checked = true; n++; }
-  });
+  const m = String(str).match(/من\s*(\S+\s*[صمظ])\s*إلى\s*(\S+\s*[صمظ])/);
+  if (m) {
+    const g = hourGroups().find(x => tMin(x.start) === tMin(m[1]) && tMin(x.end) === tMin(m[2]));
+    const r = g && form.querySelector(`input[name="timeWindow"]:not(:disabled)[value="${g.key}"]`);
+    if (r) {
+      r.checked = true;
+      renderDays();
+      const max = maxDaysAllowed();
+      let n = 0;
+      DAY_ORDER.forEach(d => {
+        const c = form.querySelector(`input[name="schedDays"][value="${d}"]:not(:disabled)`);
+        if (c && str.includes(d) && (!max || n < max)) { c.checked = true; n++; }
+      });
+    }
+  } else if (/موعد خاص/.test(str)) {
+    const f = document.getElementById('friReq'); if (f) { f.checked = true; document.getElementById('friTime').classList.remove('hidden'); }
+  }
   syncSelected(form);
   updateTimeSlot();
 }
@@ -1259,7 +1389,7 @@ function collectData() {
     residence:     val('residence'),
     pkg:           val('package'),
     timeSlot:      val('timeSlot'),
-    otherTimes:    val('otherTimes'),
+    otherTimes:    [fridayText(), val('otherTimes')].filter(Boolean).join(' | '),
     website:       (document.querySelector('[name="website"]') || {}).value || '',
     formStartTime: (document.getElementById('formStartTime') || {}).value || ''
   };
@@ -1276,6 +1406,7 @@ async function submitForm() {
       throw new Error('لم يتم ضبط رابط الخادم. راجع إعدادات النموذج.');
     }
 
+    if (CFG && CFG.flags && CFG.flags.registration === false) throw new Error('التسجيل في الحلقات مغلق مؤقتًا.');
     const data = collectData();
 
     const res = await fetch(ENDPOINT, {
@@ -1336,6 +1467,7 @@ form.addEventListener('change', (e) => {
     renderTimes(t.value);
   }
 
+  if (t.id === 'friReq') { document.getElementById('friTime').classList.toggle('hidden', !t.checked); updateTimeSlot(); }
   if (t.name === 'timeWindow') renderDays();
 
   if (t.name === 'schedDays') {
@@ -1360,6 +1492,7 @@ form.addEventListener('change', (e) => {
 });
 
 form.addEventListener('input', (e) => {
+  if (e.target.id === 'friTime') updateTimeSlot();
   const f = e.target.closest('.field');
   if (f) f.classList.remove('error');
   clearTimeout(form._saveT);
@@ -1466,7 +1599,7 @@ function openTrack(prefill) {
         <div class="pv-card">
           <h3 style="margin-top:6px">🔎 تتبّع حالة الطلب</h3>
           <p class="pv-note" style="text-align:right;margin:0 0 12px">أدخل رقم الطلب (يظهر بعد الإرسال) ورقم الهاتف الذي سجّلت به.</p>
-          <div class="field"><label for="trkRef">رقم الطلب</label><input id="trkRef" type="text" inputmode="text" autocomplete="off" placeholder="REQ-0017"></div>
+          <div class="field"><label for="trkRef">رقم الطلب</label><input id="trkRef" type="text" inputmode="text" autocomplete="off" placeholder="REQ-0017 / CON-0003 / CRS-0002"></div>
           <div class="field"><label for="trkPhone">رقم الهاتف</label><input id="trkPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
           <div id="trkOut" role="status" aria-live="polite"></div>
         </div>
@@ -1504,9 +1637,9 @@ async function runTrack() {
     if (!j.ok) throw new Error(j.error || 'تعذّر البحث');
     const d = j.data;
     try { localStorage.setItem(LAST_REF_KEY, ref); } catch (_) {}
-    const labels = ['قيد المراجعة', 'تم تأكيد المقعد', 'تم التفعيل'];
+    const labels = d.steps || ['قيد المراجعة', 'تم تأكيد المقعد', 'تم التفعيل'];
     const timeline = d.stage >= 1 ? '<ol class="trk-steps">' + labels.map((l, i) => {
-      const n = i + 1, cls = n < d.stage || d.stage === 3 ? 'done' : (n === d.stage ? 'now' : '');
+      const n = i + 1, cls = n < d.stage || d.stage >= labels.length ? 'done' : (n === d.stage ? 'now' : '');
       return `<li class="${cls}"><i>${cls === 'done' ? '✓' : n}</i><span>${l}</span></li>`;
     }).join('') + '</ol>' : '';
     out.innerHTML = `<div class="trk-res stage${d.stage}">
@@ -1521,6 +1654,182 @@ async function runTrack() {
 document.getElementById('openTrack').addEventListener('click', () => openTrack());
 document.getElementById('trackBtn').addEventListener('click', () => {
   openTrack(_lastSubmit ? { ref: _lastSubmit.ref, phone: _lastSubmit.phone } : null);
+});
+
+
+/* ═══════════════ v13.0 — الخدمات / الإعدادات / الإعلانات ═══════════════ */
+async function api(action, data) {
+  const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data }) });
+  return res.json();
+}
+const PANELS = { lesson: 'regCard', consult: 'consultCard', course: 'courseCard' };
+let svcStart = Date.now();
+function showPanel(name, noScroll) {
+  ['services', 'regCard', 'consultCard', 'courseCard'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  const target = PANELS[name] || 'services';
+  document.getElementById(target).classList.remove('hidden');
+  document.getElementById('backSvc').classList.toggle('hidden', target === 'services');
+  svcStart = Date.now();
+  try { history.replaceState(null, '', target === 'services' ? location.pathname + location.search : '#' + name); } catch (_) {}
+  if (!noScroll) window.scrollTo({ top: Math.max(0, document.querySelector('main').offsetTop - 60), behavior: 'smooth' });
+}
+document.querySelectorAll('.svc-card').forEach(b => b.addEventListener('click', () => showPanel(b.dataset.go)));
+document.getElementById('backSvc').addEventListener('click', () => showPanel('services'));
+
+/* الشريط الإخباري */
+let _newsT;
+function renderNews(list) {
+  const bar = document.getElementById('newsBar'), tx = document.getElementById('newsText'), dots = document.getElementById('newsDots');
+  clearInterval(_newsT);
+  if (!list || !list.length) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  dots.innerHTML = list.length > 1 ? list.map(() => '<i></i>').join('') : '';
+  let i = 0;
+  const show = () => {
+    const n = list[i % list.length];
+    bar.className = 'news t-' + n.type;
+    tx.style.opacity = 0;
+    setTimeout(() => {
+      tx.innerHTML = n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.text)}</a>` : esc(n.text);
+      tx.style.opacity = 1;
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i % list.length));
+      i++;
+    }, 250);
+  };
+  show();
+  if (list.length > 1) { _newsT = setInterval(show, 6000); bar.onmouseenter = () => clearInterval(_newsT); bar.onmouseleave = () => { clearInterval(_newsT); _newsT = setInterval(show, 6000); }; }
+}
+
+function arDate(iso) {
+  try { return new Date(iso + 'T00:00:00Z').toLocaleDateString('ar-EG', { timeZone: 'UTC', day: 'numeric', month: 'long' }); } catch (_) { return iso; }
+}
+const money = n => (Number(n) > 0 ? Number(n).toLocaleString('en-US') + ' ج.م' : 'مجاني');
+
+function applyConfig() {
+  const c = CFG;
+  if (c) {
+    renderNews(c.news);
+    if (c.whatsapp) WHATSAPP_NUMBER = c.whatsapp;
+    document.getElementById('regClosed').classList.toggle('hidden', c.flags.registration !== false);
+    document.getElementById('bdgConsult').textContent = c.flags.consult ? ('ساعة · Zoom · ' + money(c.prices.consult)) : 'مغلق مؤقتًا';
+    document.getElementById('bdgCourse').textContent = c.flags.courses ? (c.courses.length ? c.courses.length + ' كورس متاح' : 'لأولياء الأمور') : 'مغلق مؤقتًا';
+    document.getElementById('bdgLesson').textContent = c.flags.registration ? 'حلقات فردية' : 'مغلق مؤقتًا';
+  }
+  renderTimes();
+  renderConsult();
+  renderCourses();
+}
+
+async function loadConfig() {
+  try {
+    const j = await api('getPublicConfig', {});
+    if (j && j.ok) CFG = j.data;
+  } catch (_) {}
+  applyConfig();
+}
+
+/* ─── الاستشارة ─── */
+let consultSel = null;
+function renderConsult() {
+  const box = document.getElementById('consultSlots'), c = CFG;
+  document.getElementById('consultClosed').classList.toggle('hidden', !(c && c.flags.consult === false));
+  document.getElementById('consultPrice').textContent = c ? '💰 رسوم الاستشارة: ' + money(c.prices.consult) : '';
+  if (!c) { box.innerHTML = '<div class="empty-hint">تعذّر تحميل المواعيد. أعد تحميل الصفحة.</div>'; return; }
+  if (!c.consultSlots.length) { box.innerHTML = '<div class="empty-hint">لا توجد مواعيد استشارة متاحة حاليًا.</div>'; return; }
+  const by = {};
+  c.consultSlots.forEach(s => (by[s.date] = by[s.date] || { day: s.day, list: [] }).list.push(s));
+  box.innerHTML = Object.keys(by).sort().map(d => `<div class="sl-day"><b>${esc(by[d].day)} ${esc(arDate(d))}</b><div class="sl-times">` +
+    by[d].list.map(s => `<button type="button" class="sl-chip${consultSel && consultSel.date === d && consultSel.start === s.start ? ' sel' : ''}" data-d="${d}" data-s="${esc(s.start)}"${s.available ? '' : ' disabled'}>${esc(s.start)} – ${esc(s.end)}</button>`).join('') + '</div></div>').join('');
+}
+document.getElementById('consultSlots').addEventListener('click', (e) => {
+  const b = e.target.closest('.sl-chip'); if (!b || b.disabled) return;
+  consultSel = { date: b.dataset.d, start: b.dataset.s };
+  renderConsult();
+});
+
+function svcPhone(id) { const r = normalizePhone(document.getElementById(id).value, ''); return r.ok ? r.value : ''; }
+function svcFail(btn, old, err) {
+  showToast('تعذّر الإرسال: ' + (err.message === 'Failed to fetch' ? 'تحقق من اتصال الإنترنت وحاول مرة أخرى.' : err.message));
+  btn.disabled = false; btn.innerHTML = old;
+}
+function svcDone(boxId, formId, d, lines, phone) {
+  document.getElementById(formId).classList.add('hidden');
+  const box = document.getElementById(boxId);
+  box.innerHTML = `<div class="big">✅</div><h2 class="step-title">تم استلام طلبك</h2><div class="ref">🆔 ${esc(d.ref)}</div>` + lines.map(l => '<p>' + l + '</p>').join('') +
+    `<div class="nav" style="justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-track="1">🔎 تتبّع الحالة</button><button type="button" class="btn btn-primary" data-home="1">العودة للخدمات</button></div>`;
+  box.classList.remove('hidden');
+  box.querySelector('[data-track]').onclick = () => openTrack({ ref: d.ref, phone });
+  box.querySelector('[data-home]').onclick = () => { box.classList.add('hidden'); document.getElementById(formId).classList.remove('hidden'); showPanel('services'); };
+  try { localStorage.setItem(LAST_REF_KEY, d.ref); } catch (_) {}
+  window.scrollTo({ top: document.querySelector('main').offsetTop - 60, behavior: 'smooth' });
+}
+
+document.getElementById('consultSubmit').addEventListener('click', async () => {
+  const btn = document.getElementById('consultSubmit'), old = btn.innerHTML;
+  const g = id => document.getElementById(id).value.trim();
+  const phone = svcPhone('cPhone');
+  if (!consultSel) return showToast('اختر موعد الاستشارة أولًا.');
+  if (g('cName').length < 3) return showToast('اكتب الاسم.');
+  if (!phone) return showToast(PHONE_MSG);
+  if (!EMAIL_RE.test(g('cEmail'))) return showToast('أدخل بريدًا إلكترونيًا صحيحًا.');
+  if (!g('cTopic')) return showToast('اكتب موضوع الاستشارة.');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> جارٍ الإرسال...';
+  try {
+    const j = await api('bookConsultation', { name: g('cName'), phone, email: g('cEmail'), topic: g('cTopic'), details: g('cDetails'),
+      date: consultSel.date, start: consultSel.start, website: g('cWebsite'), formStartTime: svcStart });
+    if (!j.ok) { if (/E_SLOT/.test(j.code || '')) { consultSel = null; loadConfig(); } throw new Error(j.error || 'فشل الإرسال'); }
+    const d = j.data;
+    svcDone('consultDone', 'consultForm', d, [
+      '📅 ' + esc(d.day) + ' ' + esc(arDate(d.date)) + ' — ' + esc(d.start) + ' إلى ' + esc(d.end) + ' (بتوقيت القاهرة)',
+      d.price > 0 ? '💳 وصلتك رسالة على بريدك بالمبلغ (' + money(d.price) + ') وطرق السداد. يُحجز الموعد لك لفترة محدودة، وبعد السداد يصلك التأكيد ورابط Zoom.'
+                  : 'سنؤكد لك الموعد ونرسل رابط Zoom على بريدك.'], phone);
+    consultSel = null; loadConfig();
+  } catch (err) { svcFail(btn, old, err); return; }
+  btn.disabled = false; btn.innerHTML = old;
+});
+
+/* ─── الكورسات ─── */
+let courseSel = '';
+function renderCourses() {
+  const box = document.getElementById('courseList'), c = CFG;
+  document.getElementById('courseClosed').classList.toggle('hidden', !(c && c.flags.courses === false));
+  if (!c) { box.innerHTML = '<div class="empty-hint">تعذّر تحميل الكورسات. أعد تحميل الصفحة.</div>'; return; }
+  if (!c.courses.length) { box.innerHTML = '<div class="empty-hint">لا توجد كورسات مفتوحة للتسجيل حاليًا. تابع الإعلانات.</div>'; document.getElementById('courseFields').classList.add('hidden'); return; }
+  box.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + c.courses.map(k => {
+    const when = [k.day ? 'كل ' + k.day : '', k.start ? 'من ' + k.start + ' إلى ' + k.end : '', k.startDate ? 'تبدأ ' + k.startDate : ''].filter(Boolean).join(' — ');
+    const full = k.left <= 0;
+    return `<label class="mini-card crs-card${full ? ' off' : ''}${courseSel === k.id ? ' selected' : ''}"><input type="radio" name="course" value="${esc(k.id)}"${full ? ' disabled' : ''}${courseSel === k.id ? ' checked' : ''}>
+      <span class="mini-title">${esc(k.title)}</span><span class="crs-meta">${esc(k.desc)}</span>
+      <span class="crs-meta">🕐 ${esc(when || '—')}</span>
+      <span class="crs-meta"><b>${esc(money(k.price))}</b> · ${full ? '<span style="color:var(--err)">اكتمل العدد</span>' : 'متبقٍ ' + k.left + ' مقعد'}</span></label>`;
+  }).join('') + '</div>';
+  document.getElementById('courseFields').classList.toggle('hidden', !courseSel);
+}
+document.getElementById('courseList').addEventListener('change', (e) => {
+  if (e.target.name !== 'course') return;
+  courseSel = e.target.value; renderCourses();
+  document.getElementById('courseFields').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+document.getElementById('courseSubmit').addEventListener('click', async () => {
+  const btn = document.getElementById('courseSubmit'), old = btn.innerHTML;
+  const g = id => document.getElementById(id).value.trim();
+  const phone = svcPhone('kPhone');
+  if (!courseSel) return showToast('اختر الكورس أولًا.');
+  if (g('kName').length < 3) return showToast('اكتب الاسم.');
+  if (!phone) return showToast(PHONE_MSG);
+  if (!EMAIL_RE.test(g('kEmail'))) return showToast('أدخل بريدًا إلكترونيًا صحيحًا.');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> جارٍ الإرسال...';
+  try {
+    const j = await api('enrollCourse', { name: g('kName'), phone, email: g('kEmail'), notes: g('kNotes'), courseId: courseSel, website: g('kWebsite'), formStartTime: svcStart });
+    if (!j.ok) { if (/E_FULL|E_COURSE/.test(j.code || '')) loadConfig(); throw new Error(j.error || 'فشل الإرسال'); }
+    const d = j.data;
+    svcDone('courseDone', 'courseForm', d, [
+      '🎓 ' + esc(d.course),
+      d.price > 0 ? '💳 وصلتك رسالة على بريدك بالمبلغ (' + money(d.price) + ') وطرق السداد. بعد التحويل أرسل إشعار السداد على نفس البريد ليتم تأكيد مقعدك.'
+                  : 'سنؤكد لك المقعد على بريدك قريبًا.'], phone);
+    courseSel = ''; loadConfig();
+  } catch (err) { svcFail(btn, old, err); return; }
+  btn.disabled = false; btn.innerHTML = old;
 });
 
 /* ──────────────── التشغيل ──────────────── */
@@ -1551,6 +1860,10 @@ document.querySelectorAll('.logo-wrap img').forEach(img => {
   }
 
   showStep(false);
+  renderTimes();
+  const hv = (location.hash || '').replace('#', '');
+  showPanel(PANELS[hv] ? hv : 'services', true);
+  loadConfig();
 })();
 </script>
 </body>
