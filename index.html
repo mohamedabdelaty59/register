@@ -680,6 +680,14 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
 .fee-amt small{font-size:12px;color:var(--muted);font-weight:700}
 .fee-amt b{font-size:24px;line-height:1.1;color:var(--olive-dark);font-weight:900}
 .fee-amt em{font-style:normal;font-size:13px;font-weight:800;color:var(--olive)}
+.quiz-banner{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:14px 18px;border:1.5px solid #e3dfc6;border-radius:18px;background:linear-gradient(135deg,#fbf6e3,#f3f5ee);font:inherit;color:inherit;text-align:start;cursor:pointer;transition:.2s}
+.quiz-banner:hover{border-color:var(--olive-light);transform:translateY(-2px);box-shadow:0 12px 26px rgba(92,107,60,.12)}
+.quiz-banner:focus-visible{outline:2.5px solid rgba(92,107,60,.5);outline-offset:2px}
+.qb-ico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.qb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qb-txt b{font-size:15.5px;color:var(--olive-dark)}
+.qb-txt small{font-size:13px;color:var(--muted);line-height:1.6}
+.qb-go{flex:none;font-size:20px;font-weight:900;color:var(--olive)}
 </style>
 </head>
 <body>
@@ -725,8 +733,12 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
       <button type="button" class="svc-card" data-go="consult"><span class="svc-ico">🎙️</span><h3>حجز استشارة</h3><p>جلسة استشارية مدتها ساعة عبر Zoom مع الأكاديمية.</p><span class="svc-badge" id="bdgConsult">ساعة · Zoom</span><span class="svc-go">احجز موعدك ←</span></button>
       <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
     </div>
+    <button type="button" class="quiz-banner" id="quizLink">
+      <span class="qb-ico">🧭</span>
+      <span class="qb-txt"><b>لا تعرف أي كورس يناسبك؟</b><small>جرّب «بوصلتك التربوية»: 6 مواقف قصيرة في دقيقة واحدة</small></span>
+      <span class="qb-go">←</span>
+    </button>
   </section>
-  <button type="button" class="q-link" id="quizLink">🧭 جرّب لعبة قصيرة: اعرف الكورس المناسب لك</button>
   
   <button type="button" class="back-svc hidden" id="backSvc">← كل الخدمات</button>
 
@@ -1917,7 +1929,6 @@ function showPanel(name, noScroll) {
   const target = PANELS[name] || 'services';
   document.getElementById(target).classList.remove('hidden');
   document.getElementById('backSvc').classList.toggle('hidden', target === 'services');
-  document.getElementById('quizLink').classList.toggle('hidden', target !== 'services');
   if (target === 'quizCard') quizReset();
   svcStart = Date.now();
   try { renderFaq(); } catch (_) {}
