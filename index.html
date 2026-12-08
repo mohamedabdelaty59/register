@@ -620,6 +620,24 @@ body{
 .faq details[open] summary::after{content:'−'}
 .faq details p{margin:0 0 16px;color:var(--muted);line-height:2;font-size:14px}
 .faq.hidden{display:none}
+
+/* ===== v16.2: خانات المواعيد مضغوطة ===== */
+.sch-label{display:block;font-size:13.5px;font-weight:800;color:#39432f;margin:2px 0 8px}
+.sch-label small{font-weight:600;color:var(--muted);font-size:12px;margin-inline-start:6px}
+.sch-grid{display:flex;flex-wrap:wrap;gap:8px}
+.sch-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:1.5px solid #e8e7df;border-radius:999px;background:#fff;font-weight:800;font-size:13.5px;line-height:1.3;cursor:pointer;transition:.15s;user-select:none}
+.sch-chip:hover:not(.off){border-color:var(--olive-light)}
+.sch-chip input{position:absolute;opacity:0;pointer-events:none}
+.sch-chip.selected{border-color:#728456;background:#f3f5ee;color:var(--olive-dark);box-shadow:0 0 0 3px rgba(92,107,60,.10)}
+.sch-chip:focus-within{outline:2.5px solid rgba(92,107,60,.45);outline-offset:2px}
+.sch-chip.off{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.fri-box{padding:10px 12px;font-size:12.5px;line-height:1.8;margin-top:12px;border-radius:12px}
+.fri-box label{margin-top:6px;font-size:13px;display:flex;align-items:center;gap:8px}
+.field input[type=checkbox],.fri-box input[type=checkbox],.ai-consent input[type=checkbox]{-webkit-appearance:checkbox!important;appearance:auto!important;width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:0;flex:none;accent-color:#5C6B3C;cursor:pointer;background:#fff}
+.fri-box input[type=text].hidden{display:none}
+.fri-box input[type=text]{padding:8px 10px;font-size:13.5px}
+.tz-note{margin-top:8px;font-size:12px}
+@media(max-width:560px){.sch-chip{padding:7px 12px;font-size:13px;min-height:36px}}
 </style>
 </head>
 <body>
@@ -1059,7 +1077,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbye0W5YDkrgQy4M97i7ihZo0XDTfRImJREZypMgmND2acymDBr4zzYPBK8XqdJTKksV/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw_R4mnFZnENe3ECibu5_ARbzlH3V1BpqyfvT-OdBS3WEKvZcsl8ygIW0vtcoBgjDPz/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -1310,11 +1328,7 @@ function renderDays() {
   if (!box || !grid) return;
   const g = currentWindow();
   if (!g) { box.classList.add('hidden'); grid.innerHTML = ''; updateTimeSlot(); return; }
-  grid.innerHTML = DAY_ORDER.filter(d => d in g.days).map(d => `
-    <label class="mini-card${g.days[d] ? '' : ' off'}" style="padding:12px 8px">
-      <input type="checkbox" name="schedDays" value="${d}"${g.days[d] ? '' : ' disabled'}>
-      <span class="mini-title" style="font-size:14px">${d}</span>${g.days[d] ? '' : '<span class="mini-price" style="color:var(--err)">محجوز</span>'}
-    </label>`).join('');
+  grid.innerHTML = DAY_ORDER.filter(d => d in g.days).map(d => `<label class="sch-chip${g.days[d] ? '' : ' off'}"><input type="checkbox" name="schedDays" value="${d}"${g.days[d] ? '' : ' disabled'}><span>${d}${g.days[d] ? '' : ' · محجوز'}</span></label>`).join('');
   box.classList.remove('hidden');
   syncSelected(grid);
   updateTimeSlot();
@@ -1327,11 +1341,11 @@ function renderSchedule() {
   if (!groups.length) {
     timeList.innerHTML = '<div class="empty-hint">لا توجد مواعيد متاحة حاليًا. تواصل مع الإدارة.</div>';
   } else {
-    timeList.innerHTML = '<span class="group-label" style="font-size:13px">اختر الساعة المناسبة (حلقة فردية — ساعة واحدة)</span><div class="mini-grid">' + groups.map(g => {
+    timeList.innerHTML = '<span class="sch-label">اختر الساعة <small>(حلقة فردية — ساعة واحدة)</small></span><div class="sch-grid">' + groups.map(g => {
       const any = Object.values(g.days).some(Boolean);
-      return `<label class="mini-card${any ? '' : ' off'}" style="padding:14px 10px"><input type="radio" name="timeWindow" value="${esc(g.key)}"${any ? '' : ' disabled'}><span class="mini-title" style="font-size:14px">${esc(g.start)} – ${esc(g.end)}</span>${any ? '' : '<span class="mini-price" style="color:var(--err)">محجوزة</span>'}</label>`;
+      return `<label class="sch-chip${any ? '' : ' off'}"><input type="radio" name="timeWindow" value="${esc(g.key)}"${any ? '' : ' disabled'}><span>${esc(g.start)} – ${esc(g.end)}${any ? '' : ' · محجوزة'}</span></label>`;
     }).join('') + '</div>' +
-    '<div id="daysBox" class="hidden" style="margin-top:16px"><span class="group-label">أيام الحلقات <small class="hint" id="daysHint" style="display:inline;margin-inline-start:6px"></small></span><div class="mini-grid" id="daysGrid" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"></div></div>';
+    '<div id="daysBox" class="hidden" style="margin-top:14px"><span class="sch-label">أيام الحلقات <small id="daysHint"></small></span><div class="sch-grid" id="daysGrid"></div></div>';
   }
   const fp = (CFG && CFG.prices && CFG.prices.friday) || 499;
   const fn = (CFG && CFG.fridayNote) || '';
@@ -1369,7 +1383,7 @@ function applyScheduleValue(str) {
 }
 
 function syncSelected(container) {
-  container.querySelectorAll('.choice-card, .mini-card').forEach(card => {
+  container.querySelectorAll('.choice-card, .mini-card, .sch-chip').forEach(card => {
     const input = card.querySelector('input[type="radio"], input[type="checkbox"]');
     if (!input) return;
     card.classList.toggle('selected', input.checked);
