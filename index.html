@@ -670,6 +670,9 @@ body{
 .q-course b{font-size:14.5px;line-height:1.7}
 .q-course small{display:block;color:var(--muted);font-size:12px}
 .q-link{display:block;margin:20px auto 0;text-align:center;background:none;border:0;font:inherit;font-weight:800;color:var(--olive-dark);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.sl-day{margin-top:12px}
+button.sch-chip{font-family:inherit;color:var(--ink)}
+button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -1991,8 +1994,8 @@ function renderConsult() {
   if (!c.consultSlots.length) { box.innerHTML = '<div class="empty-hint">لا توجد مواعيد استشارة متاحة حاليًا.</div>'; return; }
   const by = {};
   c.consultSlots.forEach(s => (by[s.date] = by[s.date] || { day: s.day, list: [] }).list.push(s));
-  box.innerHTML = Object.keys(by).sort().map(d => `<div class="sl-day"><b>${esc(by[d].day)} ${esc(arDate(d))}</b><div class="sl-times">` +
-    by[d].list.map(s => `<button type="button" class="sl-chip${consultSel && consultSel.date === d && consultSel.start === s.start ? ' sel' : ''}" data-d="${d}" data-s="${esc(s.start)}"${s.available ? '' : ' disabled'}>${esc(s.start)} – ${esc(s.end)}</button>`).join('') + '</div></div>').join('');
+  box.innerHTML = Object.keys(by).sort().map(d => `<div class="sl-day"><span class="sch-label">${esc(by[d].day)} ${esc(arDate(d))}</span><div class="sch-grid">` +
+    by[d].list.map(s => `<button type="button" class="sch-chip sl-chip${consultSel && consultSel.date === d && consultSel.start === s.start ? ' selected' : ''}" data-d="${d}" data-s="${esc(s.start)}"${s.available ? '' : ' disabled'}>${esc(s.start)} – ${esc(s.end)}</button>`).join('') + '</div></div>').join('');
 }
 document.getElementById('consultSlots').addEventListener('click', (e) => {
   const b = e.target.closest('.sl-chip'); if (!b || b.disabled) return;
