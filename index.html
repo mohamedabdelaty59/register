@@ -610,6 +610,16 @@ body{
 }
 @media(prefers-reduced-motion:reduce){.hero-logo{animation:none}}
 
+
+.faq{margin:34px 0 10px}
+.faq h2{font-family:'Amiri',serif;font-size:26px;text-align:center;color:var(--olive-dark);margin:0 0 16px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:800;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:22px;color:var(--olive);flex:none}
+.faq details[open] summary::after{content:'−'}
+.faq details p{margin:0 0 16px;color:var(--muted);line-height:2;font-size:14px}
+.faq.hidden{display:none}
 </style>
 </head>
 <body>
@@ -656,6 +666,7 @@ body{
       <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
     </div>
   </section>
+  <section class="faq hidden" id="faq"><h2>❓ أسئلة شائعة</h2><div id="faqList"></div></section>
   <button type="button" class="back-svc hidden" id="backSvc">← كل الخدمات</button>
 
   <div class="card hidden" id="regCard">
@@ -1831,6 +1842,7 @@ function showPanel(name, noScroll) {
   document.getElementById(target).classList.remove('hidden');
   document.getElementById('backSvc').classList.toggle('hidden', target === 'services');
   svcStart = Date.now();
+  try { renderFaq(); } catch (_) {}
   try { history.replaceState(null, '', target === 'services' ? location.pathname + location.search : '#' + name); } catch (_) {}
   if (!noScroll) window.scrollTo({ top: Math.max(0, document.querySelector('main').offsetTop - 60), behavior: 'smooth' });
 }
@@ -1866,8 +1878,19 @@ function arDate(iso) {
 }
 const money = n => (Number(n) > 0 ? Number(n).toLocaleString('en-US') + ' ج.م' : 'مجاني');
 
+function renderFaq() {
+  const box = document.getElementById('faqList'), sec = document.getElementById('faq');
+  const list = (CFG && CFG.faq) || [];
+  const cur = (document.getElementById('services') && !document.getElementById('services').classList.contains('hidden')) ? 'all'
+    : (!document.getElementById('regCard').classList.contains('hidden') ? 'حلقات' : !document.getElementById('consultCard').classList.contains('hidden') ? 'استشارة' : 'كورسات');
+  const show = list.filter(f => cur === 'all' || f.cat === 'عام' || f.cat === cur);
+  sec.classList.toggle('hidden', !show.length);
+  box.innerHTML = show.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
+}
+
 function applyConfig() {
   const c = CFG;
+  renderFaq();
   if (c) {
     renderNews(c.news);
     if (c.whatsapp) WHATSAPP_NUMBER = c.whatsapp;
