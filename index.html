@@ -611,15 +611,6 @@ body{
 @media(prefers-reduced-motion:reduce){.hero-logo{animation:none}}
 
 
-.faq{margin:34px 0 10px}
-.faq h2{font-family:'Amiri',serif;font-size:26px;text-align:center;color:var(--olive-dark);margin:0 0 16px}
-.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 18px}
-.faq summary{cursor:pointer;font-weight:800;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:'+';font-size:22px;color:var(--olive);flex:none}
-.faq details[open] summary::after{content:'−'}
-.faq details p{margin:0 0 16px;color:var(--muted);line-height:2;font-size:14px}
-.faq.hidden{display:none}
 
 /* ===== v16.2: خانات المواعيد مضغوطة ===== */
 .sch-label{display:block;font-size:13.5px;font-weight:800;color:#39432f;margin:2px 0 8px}
@@ -688,6 +679,11 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
 .qb-txt b{font-size:15.5px;color:var(--olive-dark)}
 .qb-txt small{font-size:13px;color:var(--muted);line-height:1.6}
 .qb-go{flex:none;font-size:20px;font-weight:900;color:var(--olive)}
+.chg-info{margin:4px 0 14px;padding:14px 16px;border:1.5px solid #e8e7df;border-radius:14px;background:linear-gradient(135deg,#fbfaf3,#fff);display:grid;gap:6px;font-size:14.5px}
+.chg-info b{color:var(--olive-dark)}
+.chg-info .nm{font-size:17px;font-weight:900;color:var(--olive-dark)}
+.chg-note{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#fff8e6;border:1px solid #f0dca0;color:#6b4a00;font-size:13.5px;line-height:1.95}
+.chg-cur{font-size:11.5px;font-weight:800;color:var(--olive);margin-inline-start:6px}
 </style>
 </head>
 <body>
@@ -733,9 +729,14 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
       <button type="button" class="svc-card" data-go="consult"><span class="svc-ico">🎙️</span><h3>حجز استشارة</h3><p>جلسة استشارية مدتها ساعة عبر Zoom مع الأكاديمية.</p><span class="svc-badge" id="bdgConsult">ساعة · Zoom</span><span class="svc-go">احجز موعدك ←</span></button>
       <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
     </div>
+    <button type="button" class="quiz-banner" id="changeLink">
+      <span class="qb-ico">🔁</span>
+      <span class="qb-txt"><b>طالب لدينا بالفعل؟</b><small>عدّل موعد حلقتك أو باقتك بالمعرّف الفريد ورقم هاتفك المسجّل</small></span>
+      <span class="qb-go">←</span>
+    </button>
     <button type="button" class="quiz-banner" id="quizLink">
       <span class="qb-ico">🧭</span>
-      <span class="qb-txt"><b>لا تعرف أي كورس يناسبك؟</b><small>جرّب «بوصلتك التربوية»: 10 مواقف قصيرة في دقيقة واحدة</small></span>
+      <span class="qb-txt"><b>لا تعرف أي كورس يناسبك؟</b><small>جرّب «بوصلتك التربوية»: 6 مواقف قصيرة في دقيقة واحدة</small></span>
       <span class="qb-go">←</span>
     </button>
   </section>
@@ -1072,7 +1073,7 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
     <div id="quizIntro" class="quiz-intro">
       <div class="qi-ico">🧭</div>
       <h2>بوصلتك التربوية</h2>
-      <p>عشرة مواقف قصيرة من حياتنا اليومية، وبعد كل موقف معلومة نافعة. في النهاية نرشّح لك ما يناسب اهتمامك من كورسات الأكاديمية.</p>
+      <p>ستة مواقف قصيرة من حياتنا اليومية، وبعد كل موقف معلومة نافعة. في النهاية نرشّح لك ما يناسب اهتمامك من كورسات الأكاديمية.</p>
       <span class="quiz-note">ليست تشخيصًا ولا تقييمًا، ولا يُحفظ شيء من إجاباتك</span>
       <div class="q-actions"><button type="button" class="btn btn-primary" id="quizStart">ابدأ الآن ←</button></div>
     </div>
@@ -1125,6 +1126,30 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
     </div>
     <div class="svc-done hidden" id="courseDone"></div>
   </div>
+
+  <div class="card hidden" id="changeCard">
+    <div id="changeForm">
+      <h2 class="step-title">تعديل موعد أو باقة</h2>
+      <p class="step-sub">لطلابنا الحاليين فقط. أدخل المعرّف الفريد ورقم الهاتف المسجّل لدينا ليظهر ملفك.</p>
+      <div id="chgStep1">
+        <div class="grid">
+          <div class="field"><label for="chId">المعرّف الفريد <span class="req">*</span></label><input id="chId" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="SABQ-2026-0001" style="text-align:left"></div>
+          <div class="field"><label for="chPhone">رقم الهاتف المسجّل لدينا <span class="req">*</span></label><input id="chPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="nav" style="margin-top:18px"><button type="button" class="btn btn-primary" id="chLookup">متابعة</button></div>
+      </div>
+      <div id="chgStep2" class="hidden">
+        <div class="chg-info" id="chgInfo"></div>
+        <div class="chg-note" id="chgNote"></div>
+        <div class="field"><span class="group-label">الباقة <small id="chgPkgHint"></small></span><div id="chgPkgs"></div></div>
+        <div class="field" style="margin-top:14px"><span class="group-label">الموعد <small>(اتركه كما هو إن كنت تريد تغيير الباقة فقط)</small></span><div id="chgHours"></div><div id="chgDaysBox" class="hidden" style="margin-top:14px"><span class="group-label">الأيام <small id="chgDaysHint"></small></span><div class="sch-grid" id="chgDays"></div></div></div>
+        <div class="field full" style="margin-top:14px"><label for="chNote">ملاحظة للإدارة (اختياري)</label><textarea id="chNote" maxlength="300"></textarea></div>
+        <div class="hp-wrap" aria-hidden="true"><input type="text" id="chWebsite" tabindex="-1" autocomplete="off"></div>
+        <div class="nav" style="margin-top:20px"><button type="button" class="btn btn-ghost" id="chBack">رجوع</button><button type="button" class="btn btn-primary" id="chSubmit">إرسال طلب التعديل</button></div>
+      </div>
+    </div>
+    <div class="svc-done hidden" id="changeDone"></div>
+  </div>
 </main>
 
 <div class="toast" id="toast" role="alert"></div>
@@ -1151,7 +1176,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaURFyWqoP3XBZV4SNWbgxcZuey-zaHkrKeZafL0gqrgzczSR_nyQswRrapIr20Zgq/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzsSDoDXaueWYfKNEFl-vp_490ESBfIbA-j67Ou4gLX-mCeOxb8_WkcHlfmRYkjwSrn/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -1922,16 +1947,16 @@ async function api(action, data) {
   const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data }) });
   return res.json();
 }
-const PANELS = { lesson: 'regCard', consult: 'consultCard', course: 'courseCard', quiz: 'quizCard' };
+const PANELS = { lesson: 'regCard', consult: 'consultCard', course: 'courseCard', quiz: 'quizCard', change: 'changeCard' };
 let svcStart = Date.now();
 function showPanel(name, noScroll) {
-  ['services', 'regCard', 'consultCard', 'courseCard', 'quizCard'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['services', 'regCard', 'consultCard', 'courseCard', 'quizCard', 'changeCard'].forEach(id => document.getElementById(id).classList.add('hidden'));
   const target = PANELS[name] || 'services';
   document.getElementById(target).classList.remove('hidden');
   document.getElementById('backSvc').classList.toggle('hidden', target === 'services');
   if (target === 'quizCard') quizReset();
+  if (target === 'changeCard') chgReset();
   svcStart = Date.now();
-  try { renderFaq(); } catch (_) {}
   try { history.replaceState(null, '', target === 'services' ? location.pathname + location.search : '#' + name); } catch (_) {}
   if (!noScroll) window.scrollTo({ top: Math.max(0, document.querySelector('main').offsetTop - 60), behavior: 'smooth' });
 }
@@ -1967,21 +1992,9 @@ function arDate(iso) {
 }
 const money = n => (Number(n) > 0 ? Number(n).toLocaleString('en-US') + ' ج.م' : 'مجاني');
 
-function renderFaq() {
-  const box = document.getElementById('faqList'), sec = document.getElementById('faq');
-  if (!box || !sec) return;   // الأسئلة الشائعة موقوفة مؤقتًا
-  const list = (CFG && CFG.faq) || [];
-  const cur = (document.getElementById('services') && !document.getElementById('services').classList.contains('hidden')) ? 'all'
-    : (!document.getElementById('regCard').classList.contains('hidden') ? 'حلقات' : !document.getElementById('consultCard').classList.contains('hidden') ? 'استشارة' : 'كورسات');
-  const inQuiz = !document.getElementById('quizCard').classList.contains('hidden');
-  const show = inQuiz ? [] : list.filter(f => cur === 'all' || f.cat === 'عام' || f.cat === cur);
-  sec.classList.toggle('hidden', !show.length);
-  box.innerHTML = show.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
-}
 
 function applyConfig() {
   const c = CFG;
-  renderFaq();
   if (c) {
     renderNews(c.news);
     if (c.whatsapp) WHATSAPP_NUMBER = c.whatsapp;
@@ -2184,6 +2197,117 @@ function quizFinish() {
   box.querySelector('#qHome').onclick = () => showPanel('services');
   window.scrollTo({ top: Math.max(0, document.querySelector('main').offsetTop - 40), behavior: 'smooth' });
 }
+
+/* ═══════════════ v16.2 — تعديل موعد / باقة (للطلاب الحاليين) ═══════════════ */
+const CHG = { d: null, id: '', phone: '', pkg: 0, win: '', days: [] };
+const $c = id => document.getElementById(id);
+function chgReset() {
+  CHG.d = null; CHG.pkg = 0; CHG.win = ''; CHG.days = [];
+  $c('chgStep1').classList.remove('hidden'); $c('chgStep2').classList.add('hidden');
+  $c('changeDone').classList.add('hidden'); $c('changeForm').classList.remove('hidden');
+  $c('chNote').value = '';
+}
+function chgGroups() {
+  const map = {};
+  ((CHG.d && CHG.d.lessonSlots) || []).forEach(s => {
+    const k = s.start + '|' + s.end;
+    (map[k] = map[k] || { key: k, start: s.start, end: s.end, days: {} }).days[s.day] = !!s.available;
+  });
+  return Object.values(map).sort((x, y) => tMin(x.start) - tMin(y.start));
+}
+function chgMax() { return CHG.pkg ? Math.max(1, Math.floor(CHG.pkg / 4)) : 0; }
+function chgRender() {
+  const d = CHG.d;
+  $c('chgInfo').innerHTML = `<div class="nm">👤 ${esc(d.studentName)}</div>
+    <div>📦 الباقة الحالية: <b>${esc(d.sessions)} حصة</b> — ${esc(d.priceLabel)}</div>
+    <div>🕐 المواعيد الحالية: <b>${esc(d.schedule || '—')}</b></div>`;
+  $c('chgNote').innerHTML = `⚠️ <b>أي تعديل (موعد أو باقة) يسري من ${esc(d.effectiveLabel)}</b> وليس من الشهر الحالي، لأن فاتورة الشهر الحالي صدرت بالفعل.<br>💰 رسوم التعديل: <b>${esc(d.feeLabel)}</b> تُضاف على فاتورة ${esc(d.effectiveLabel)}، وهي نفسها لتعديل الموعد أو الباقة.` +
+    (d.openRef ? `<br>📌 لديك طلب سابق قيد المراجعة (${esc(d.openRef)}).` : '');
+  $c('chgPkgs').innerHTML = '<div class="mini-grid">' + d.packages.map(p => `<label class="mini-card"><input type="radio" name="chgPkg" value="${p.sessions}"${p.sessions === CHG.pkg ? ' checked' : ''}><span class="mini-title">${esc(p.sessions)} حصة${p.sessions === d.sessions ? '<span class="chg-cur">· الحالية</span>' : ''}</span><span class="mini-price">${esc(p.priceLabel)}</span></label>`).join('') + '</div>';
+  const gs = chgGroups();
+  $c('chgHours').innerHTML = gs.length
+    ? '<div class="sch-grid">' + gs.map(g => { const any = Object.values(g.days).some(Boolean); return `<label class="sch-chip${any ? '' : ' off'}"><input type="radio" name="chgWin" value="${esc(g.key)}"${any ? '' : ' disabled'}${CHG.win === g.key ? ' checked' : ''}><span>${esc(g.start)} – ${esc(g.end)}${any ? '' : ' · محجوزة'}</span></label>`; }).join('') + '</div>'
+    : '<div class="empty-hint">لا توجد مواعيد متاحة حاليًا. تواصل مع الإدارة.</div>';
+  chgRenderDays(); chgSync();
+}
+function chgRenderDays() {
+  const g = chgGroups().find(x => x.key === CHG.win), box = $c('chgDaysBox'), grid = $c('chgDays');
+  if (!g) { box.classList.add('hidden'); grid.innerHTML = ''; CHG.days = []; chgDaysHint(); return; }
+  CHG.days = CHG.days.filter(x => g.days[x]);
+  grid.innerHTML = DAY_ORDER.filter(x => x in g.days).map(x => `<label class="sch-chip${g.days[x] ? '' : ' off'}"><input type="checkbox" name="chgDay" value="${x}"${g.days[x] ? '' : ' disabled'}${CHG.days.indexOf(x) > -1 ? ' checked' : ''}><span>${x}${g.days[x] ? '' : ' · محجوز'}</span></label>`).join('');
+  box.classList.remove('hidden'); chgDaysHint();
+}
+function chgDaysHint() {
+  const m = chgMax();
+  $c('chgDaysHint').textContent = m ? `اختر حتى ${DAYS_WORD(m)} (${CHG.days.length}/${m})` : '';
+}
+function chgSync() { $c('changeCard').querySelectorAll('.mini-card,.sch-chip').forEach(c => { const i = c.querySelector('input'); if (i) c.classList.toggle('selected', i.checked); }); }
+function chgSlot() {
+  const g = chgGroups().find(x => x.key === CHG.win);
+  return g && CHG.days.length ? DAY_ORDER.filter(x => CHG.days.indexOf(x) > -1).join('، ') + ' — من ' + g.start + ' إلى ' + g.end : '';
+}
+function chgSchedChanged() {
+  const d = CHG.d, g = chgGroups().find(x => x.key === CHG.win);
+  if (!d || !g || !CHG.days.length) return false;
+  const a = DAY_ORDER.filter(x => CHG.days.indexOf(x) > -1).join('|'), c = DAY_ORDER.filter(x => (d.days || []).indexOf(x) > -1).join('|');
+  return !d.start || tMin(g.start) !== tMin(d.start) || a !== c;
+}
+$c('changeCard').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.name === 'chgPkg') { CHG.pkg = Number(t.value); if (CHG.days.length > chgMax()) { CHG.days = CHG.days.slice(0, chgMax()); chgRenderDays(); showToast('الباقة المختارة تسمح بـ ' + DAYS_WORD(chgMax()) + ' فقط، فاختر الأيام من جديد إن لزم.'); } chgDaysHint(); }
+  if (t.name === 'chgWin') { CHG.win = t.value; CHG.days = []; chgRenderDays(); }
+  if (t.name === 'chgDay') {
+    if (t.checked) { if (CHG.days.length >= chgMax()) { t.checked = false; return showToast('الباقة المختارة تسمح بـ ' + DAYS_WORD(chgMax()) + ' فقط.'); } CHG.days.push(t.value); }
+    else CHG.days = CHG.days.filter(x => x !== t.value);
+    chgDaysHint();
+  }
+  chgSync();
+});
+$c('changeLink').addEventListener('click', () => showPanel('change'));
+$c('chBack').addEventListener('click', chgReset);
+$c('chLookup').addEventListener('click', async () => {
+  const btn = $c('chLookup'), old = btn.innerHTML;
+  const id = $c('chId').value.trim(), r = normalizePhone($c('chPhone').value, ''), phone = r.ok ? r.value : $c('chPhone').value.trim();
+  if (!id) return showToast('اكتب المعرّف الفريد.');
+  if (!r.ok) return showToast(PHONE_MSG);
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> جارٍ البحث...';
+  try {
+    const j = await api('lookupStudent', { studentId: id, phone });
+    if (!j.ok) throw new Error(j.error || 'تعذّر العثور على البيانات');
+    CHG.d = j.data; CHG.id = id; CHG.phone = phone; CHG.pkg = j.data.sessions; CHG.days = [];
+    const g = j.data.start ? chgGroups().find(x => tMin(x.start) === tMin(j.data.start)) : null;
+    CHG.win = g ? g.key : '';
+    if (g) CHG.days = (j.data.days || []).filter(x => g.days[x]);
+    chgRender();
+    $c('chgStep1').classList.add('hidden'); $c('chgStep2').classList.remove('hidden');
+    $c('chgStep2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) { showToast(err.message === 'Failed to fetch' ? 'تحقق من اتصال الإنترنت وحاول مرة أخرى.' : err.message); }
+  btn.disabled = false; btn.innerHTML = old;
+});
+$c('chSubmit').addEventListener('click', async () => {
+  const btn = $c('chSubmit'), old = btn.innerHTML, d = CHG.d;
+  if (!d) return;
+  const slot = chgSchedChanged() ? chgSlot() : '', pkgChanged = CHG.pkg !== d.sessions;
+  if (CHG.win && !CHG.days.length) return showToast('اختر يومًا واحدًا على الأقل للموعد الجديد.');
+  if (!pkgChanged && !slot) return showToast('اختر باقة أو موعدًا مختلفًا عن الحالي.');
+  if (!slot && CHG.pkg && Math.floor(CHG.pkg / 4) < (d.days || []).length) return showToast('الباقة المختارة تسمح بـ ' + DAYS_WORD(Math.floor(CHG.pkg / 4)) + ' فقط، فاختر الموعد الجديد أيضًا.');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> جارٍ الإرسال...';
+  try {
+    const j = await api('requestChange', { studentId: CHG.id, phone: CHG.phone, newPkg: pkgChanged ? CHG.pkg : '', timeSlot: slot, note: $c('chNote').value.trim(), website: $c('chWebsite').value, formStartTime: svcStart });
+    if (!j.ok) { if (/E_SLOT/.test(j.code || '')) { try { const k = await api('lookupStudent', { studentId: CHG.id, phone: CHG.phone }); if (k.ok) { CHG.d = k.data; CHG.win = ''; CHG.days = []; chgRender(); } } catch (_) {} } throw new Error(j.error || 'فشل الإرسال'); }
+    const r = j.data, box = $c('changeDone');
+    $c('changeForm').classList.add('hidden');
+    box.innerHTML = `<div class="big">✅</div><h2 class="step-title">تم استلام طلب التعديل</h2><div class="ref">🆔 ${esc(r.ref)}</div>
+      <p>سنراجع الطلب ونوافيك بالرد على بريدك المسجّل لدينا.</p>
+      <p>📅 إذا تم القبول، يسري التعديل من <b>${esc(r.effectiveLabel)}</b>، وتُضاف رسوم التعديل (${esc(r.feeLabel)}) على فاتورة ذلك الشهر.</p>
+      <div class="nav" style="justify-content:center"><button type="button" class="btn btn-primary" data-home="1">العودة للخدمات</button></div>`;
+    box.classList.remove('hidden');
+    box.querySelector('[data-home]').onclick = () => showPanel('services');
+    try { localStorage.setItem(LAST_REF_KEY, r.ref); } catch (_) {}
+    window.scrollTo({ top: document.querySelector('main').offsetTop - 60, behavior: 'smooth' });
+  } catch (err) { showToast(err.message === 'Failed to fetch' ? 'تحقق من اتصال الإنترنت وحاول مرة أخرى.' : err.message); }
+  btn.disabled = false; btn.innerHTML = old;
+});
 document.getElementById('quizLink').addEventListener('click', () => showPanel('quiz'));
 
 /* ──────────────── التشغيل ──────────────── */
