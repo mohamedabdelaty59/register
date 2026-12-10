@@ -962,6 +962,7 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
             <span class="group-label">المواعيد المناسبة للحلقات <span class="req">*</span></span>
             <div id="timeList"><div class="empty-hint">جارٍ تحميل المواعيد المتاحة...</div></div>
             <input type="hidden" name="timeSlot" id="timeSlot" required data-msg="اختر الفترة الزمنية ثم الأيام المناسبة">
+            <div class="chg-note hidden" id="mixNote" style="margin-top:14px"></div>
           </div>
 
           <div class="field" style="margin-top:22px">
@@ -1129,11 +1130,11 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
 
   <div class="card hidden" id="changeCard">
     <div id="changeForm">
-      <h2 class="step-title">تعديل موعد أو باقة</h2>
-      <p class="step-sub">لطلابنا الحاليين فقط. أدخل المعرّف الفريد ورقم الهاتف المسجّل لدينا ليظهر ملفك.</p>
+      <h2 class="step-title" id="chgTitle">تعديل موعد أو باقة</h2>
+      <p class="step-sub" id="chgSub">لطلابنا الحاليين أو الموقوفين (لإعادة القيد). أدخل المعرّف الفريد ورقم الهاتف المسجّل لدينا ليظهر ملفك.</p>
       <div id="chgStep1">
         <div class="grid">
-          <div class="field"><label for="chId">المعرّف الفريد <span class="req">*</span></label><input id="chId" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" style="text-align:left"></div>
+          <div class="field"><label for="chId">المعرّف الفريد <span class="req">*</span></label><input id="chId" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="SABQ-2026-0001" style="text-align:left"></div>
           <div class="field"><label for="chPhone">رقم الهاتف المسجّل لدينا <span class="req">*</span></label><input id="chPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
         </div>
         <div class="nav" style="margin-top:18px"><button type="button" class="btn btn-primary" id="chLookup">متابعة</button></div>
@@ -1141,6 +1142,7 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
       <div id="chgStep2" class="hidden">
         <div class="chg-info" id="chgInfo"></div>
         <div class="chg-note" id="chgNote"></div>
+        <div class="chg-note hidden" id="chgPrice" style="background:#f1f8ee;border-color:#cfe3c4;color:#2f5c2a"></div>
         <div class="field"><span class="group-label">الباقة <small id="chgPkgHint"></small></span><div id="chgPkgs"></div></div>
         <div class="field" style="margin-top:14px"><span class="group-label">الموعد <small>(اتركه كما هو إن كنت تريد تغيير الباقة فقط)</small></span><div id="chgHours"></div><div id="chgDaysBox" class="hidden" style="margin-top:14px"><span class="group-label">الأيام <small id="chgDaysHint"></small></span><div class="sch-grid" id="chgDays"></div></div></div>
         <div class="field full" style="margin-top:14px"><label for="chNote">ملاحظة للإدارة (اختياري)</label><textarea id="chNote" maxlength="300"></textarea></div>
@@ -1176,7 +1178,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzsSDoDXaueWYfKNEFl-vp_490ESBfIbA-j67Ou4gLX-mCeOxb8_WkcHlfmRYkjwSrn/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkCFimBd0xsdMg849yVGgSbTjl_mI60x2cBE4QiO91-sNGD35QuLZp_hxmKE7yZZ-V/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -1403,6 +1405,27 @@ function fridayText() {
 }
 
 /** يبني القيمة بصيغة النظام الرئيسي */
+/* ── v16.3: التسعير حسب شكل الأيام (الخادم هو المرجع، وهنا عرض تقديري فقط) ── */
+const MIX_DEFAULT = { mixedRate: 250, exemptFrom: 16, groups: [['السبت', 'الإثنين', 'الأربعاء'], ['الأحد', 'الثلاثاء', 'الخميس']] };
+const normDay = x => String(x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+function mixInfo(residence, sessions, slot, pricing, stdPrice) {
+  const pr = pricing || (CFG && CFG.pricing) || MIX_DEFAULT;
+  const days = DAY_ORDER.filter(d => d !== 'الجمعة' && normDay(String(slot || '')).split(/[\s،,\-–—]+/).indexOf(normDay(d)) > -1);
+  const none = { mixed: false };
+  if (residence === 'خارج مصر' || !sessions || sessions >= pr.exemptFrom || !days.length || /الجمعة/.test(String(slot || ''))) return none;
+  const inGroup = pr.groups.some(g => days.every(d => g.map(normDay).indexOf(normDay(d)) > -1));
+  if (inGroup) return none;
+  return { mixed: true, rate: pr.mixedRate, total: pr.mixedRate * sessions, std: stdPrice || 0, sessions: sessions };
+}
+function updateMixNote() {
+  const box = document.getElementById('mixNote'); if (!box) return;
+  const res = val('residence'), sessions = sessionsOfPackage(val('package'));
+  const m = mixInfo(res, sessions, document.getElementById('timeSlot').value);
+  if (!m.mixed) { box.classList.add('hidden'); return; }
+  box.innerHTML = `⚠️ <b>أيامك تجمع بين مجموعتين</b> (سبت/اثنين/أربع) و(أحد/ثلاثاء/خميس)، فيُحسب سعر الحصة <b>${m.rate} جنيهًا</b>: ${m.sessions} حصة × ${m.rate} = <b>${m.total.toLocaleString('en-US')} جنيهًا</b> شهريًا بدل سعر الباقة المعلن. للحصول على السعر المعلن اختر أيامك من مجموعة واحدة.`;
+  box.classList.remove('hidden');
+}
+
 function updateTimeSlot() {
   const g = currentWindow();
   const days = DAY_ORDER.filter(d => form.querySelector(`input[name="schedDays"][value="${d}"]:checked`));
@@ -1411,6 +1434,7 @@ function updateTimeSlot() {
   else if (fridayReq()) hidden.value = 'الجمعة — موعد خاص حسب التنسيق';
   else hidden.value = '';
   updateDaysHint();
+  updateMixNote();
 }
 
 function updateDaysHint() {
@@ -1520,7 +1544,8 @@ function buildSummary() {
       ['المرحلة', val('grade')], ['مقدار الحفظ', val('memorization')], ['القراءة العربية', val('arabicReading')]
     ]],
     [4, 'الاشتراك', [
-      ['مكان الإقامة', val('residence')], ['الباقة', val('package')], ['الموعد المفضل', val('timeSlot')]
+      ['مكان الإقامة', val('residence')], ['الباقة', val('package')], ['الموعد المفضل', val('timeSlot')],
+      ['السعر المحسوب', (() => { const m = mixInfo(val('residence'), sessionsOfPackage(val('package')), val('timeSlot')); return m.mixed ? m.total.toLocaleString('en-US') + ' جنيهًا (أيام مختلطة)' : ''; })()]
     ]]
   ];
 
@@ -1745,6 +1770,7 @@ function showSuccess(requestId) {
 
 /* ──────────────── الأحداث ──────────────── */
 form.addEventListener('change', (e) => {
+  if (e.target && (e.target.name === 'package' || e.target.name === 'residence')) setTimeout(updateMixNote, 0);
   const t = e.target;
 
   if (t.name === 'residence') {
@@ -2218,10 +2244,16 @@ function chgGroups() {
 function chgMax() { return CHG.pkg ? Math.max(1, Math.floor(CHG.pkg / 4)) : 0; }
 function chgRender() {
   const d = CHG.d;
+  const re = d.mode === 'reinstate';
+  $c('chgTitle').textContent = re ? 'طلب إعادة القيد' : 'تعديل موعد أو باقة';
+  $c('chSubmit').textContent = re ? 'إرسال طلب إعادة القيد' : 'إرسال طلب التعديل';
   $c('chgInfo').innerHTML = `<div class="nm">👤 ${esc(d.studentName)}</div>
-    <div>📦 الباقة الحالية: <b>${esc(d.sessions)} حصة</b> — ${esc(d.priceLabel)}</div>
-    <div>🕐 المواعيد الحالية: <b>${esc(d.schedule || '—')}</b></div>`;
-  $c('chgNote').innerHTML = `⚠️ <b>أي تعديل (موعد أو باقة) يسري من ${esc(d.effectiveLabel)}</b> وليس من الشهر الحالي، لأن فاتورة الشهر الحالي صدرت بالفعل.<br>💰 رسوم التعديل: <b>${esc(d.feeLabel)}</b> تُضاف على فاتورة ${esc(d.effectiveLabel)}، وهي نفسها لتعديل الموعد أو الباقة.` +
+    <div>📦 ${re ? 'باقتك السابقة' : 'الباقة الحالية'}: <b>${esc(d.sessions)} حصة</b> — ${esc(d.priceLabel)}</div>
+    <div>🕐 ${re ? 'مواعيدك السابقة' : 'المواعيد الحالية'}: <b>${esc(d.schedule || '—')}</b></div>
+    ${re ? '<div>⏸️ حالة الاشتراك: <b>موقوف</b></div>' : ''}`;
+  $c('chgNote').innerHTML = re
+    ? `🔁 <b>إعادة القيد</b> تبدأ من <b>${esc(d.effectiveLabel)}</b> بعد موافقة الإدارة. تصلك فاتورة العودة وتشمل:<br>• المستحقات السابقة: <b>${esc(d.prevDebtLabel)}</b><br>• اشتراك شهرين مقدمًا حسب باقتك وأيامك<br>• رسوم إعادة القيد: <b>${esc(d.feeLabel)}</b> (شاملة المقابلة الفنية)` + (d.openRef ? `<br>📌 لديك طلب سابق قيد المراجعة (${esc(d.openRef)}).` : '')
+    : `⚠️ <b>أي تعديل (موعد أو باقة) يسري من ${esc(d.effectiveLabel)}</b> وليس من الشهر الحالي، لأن فاتورة الشهر الحالي صدرت بالفعل.<br>💰 رسوم التعديل: <b>${esc(d.feeLabel)}</b> تُضاف على فاتورة ${esc(d.effectiveLabel)}، وهي نفسها لتعديل الموعد أو الباقة.` +
     (d.openRef ? `<br>📌 لديك طلب سابق قيد المراجعة (${esc(d.openRef)}).` : '');
   $c('chgPkgs').innerHTML = '<div class="mini-grid">' + d.packages.map(p => `<label class="mini-card"><input type="radio" name="chgPkg" value="${p.sessions}"${p.sessions === CHG.pkg ? ' checked' : ''}><span class="mini-title">${esc(p.sessions)} حصة${p.sessions === d.sessions ? '<span class="chg-cur">· الحالية</span>' : ''}</span><span class="mini-price">${esc(p.priceLabel)}</span></label>`).join('') + '</div>';
   const gs = chgGroups();
@@ -2241,7 +2273,19 @@ function chgDaysHint() {
   const m = chgMax();
   $c('chgDaysHint').textContent = m ? `اختر حتى ${DAYS_WORD(m)} (${CHG.days.length}/${m})` : '';
 }
-function chgSync() { $c('changeCard').querySelectorAll('.mini-card,.sch-chip').forEach(c => { const i = c.querySelector('input'); if (i) c.classList.toggle('selected', i.checked); }); }
+function chgPriceNote() {
+  const d = CHG.d, box = $c('chgPrice'); if (!d || !box) return;
+  const p = d.packages.find(x => x.sessions === CHG.pkg); if (!p) { box.classList.add('hidden'); return; }
+  const slot = chgSlot() || d.schedule;
+  const m = mixInfo(d.residence, CHG.pkg, slot, d.pricing, p.price);
+  const priceNow = m.mixed ? m.total : p.price, cur = d.price;
+  const fmtP = n => n.toLocaleString('en-US') + (d.residence === 'خارج مصر' ? ' $' : ' ج.م');
+  const changed = priceNow !== cur;
+  box.innerHTML = (m.mixed ? `⚠️ أيامك تجمع بين مجموعتين، فيُحسب سعر الحصة <b>${m.rate} ج.م</b>.<br>` : '') +
+    `💲 سعر الاشتراك الشهري بعد ${d.mode === 'reinstate' ? 'إعادة القيد' : 'التعديل'}: <b>${fmtP(priceNow)}</b>` + (changed && d.mode !== 'reinstate' ? ` (بدل ${fmtP(cur)})` : '');
+  box.classList.remove('hidden');
+}
+function chgSync() { chgPriceNote(); $c('changeCard').querySelectorAll('.mini-card,.sch-chip').forEach(c => { const i = c.querySelector('input'); if (i) c.classList.toggle('selected', i.checked); }); }
 function chgSlot() {
   const g = chgGroups().find(x => x.key === CHG.win);
   return g && CHG.days.length ? DAY_ORDER.filter(x => CHG.days.indexOf(x) > -1).join('، ') + ' — من ' + g.start + ' إلى ' + g.end : '';
@@ -2287,19 +2331,21 @@ $c('chLookup').addEventListener('click', async () => {
 $c('chSubmit').addEventListener('click', async () => {
   const btn = $c('chSubmit'), old = btn.innerHTML, d = CHG.d;
   if (!d) return;
-  const slot = chgSchedChanged() ? chgSlot() : '', pkgChanged = CHG.pkg !== d.sessions;
+  const re = d.mode === 'reinstate';
+  const slot = re ? chgSlot() : (chgSchedChanged() ? chgSlot() : ''), pkgChanged = CHG.pkg !== d.sessions;
   if (CHG.win && !CHG.days.length) return showToast('اختر يومًا واحدًا على الأقل للموعد الجديد.');
-  if (!pkgChanged && !slot) return showToast('اختر باقة أو موعدًا مختلفًا عن الحالي.');
-  if (!slot && CHG.pkg && Math.floor(CHG.pkg / 4) < (d.days || []).length) return showToast('الباقة المختارة تسمح بـ ' + DAYS_WORD(Math.floor(CHG.pkg / 4)) + ' فقط، فاختر الموعد الجديد أيضًا.');
+  if (re && !slot) return showToast('اختر الساعة والأيام المناسبة لعودتك.');
+  if (!re && !pkgChanged && !slot) return showToast('اختر باقة أو موعدًا مختلفًا عن الحالي.');
+  if (!re && !slot && CHG.pkg && Math.floor(CHG.pkg / 4) < (d.days || []).length) return showToast('الباقة المختارة تسمح بـ ' + DAYS_WORD(Math.floor(CHG.pkg / 4)) + ' فقط، فاختر الموعد الجديد أيضًا.');
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> جارٍ الإرسال...';
   try {
-    const j = await api('requestChange', { studentId: CHG.id, phone: CHG.phone, newPkg: pkgChanged ? CHG.pkg : '', timeSlot: slot, note: $c('chNote').value.trim(), website: $c('chWebsite').value, formStartTime: svcStart });
+    const j = await api('requestChange', { studentId: CHG.id, phone: CHG.phone, newPkg: (pkgChanged || re) ? CHG.pkg : '', timeSlot: slot, note: $c('chNote').value.trim(), website: $c('chWebsite').value, formStartTime: svcStart });
     if (!j.ok) { if (/E_SLOT/.test(j.code || '')) { try { const k = await api('lookupStudent', { studentId: CHG.id, phone: CHG.phone }); if (k.ok) { CHG.d = k.data; CHG.win = ''; CHG.days = []; chgRender(); } } catch (_) {} } throw new Error(j.error || 'فشل الإرسال'); }
     const r = j.data, box = $c('changeDone');
     $c('changeForm').classList.add('hidden');
-    box.innerHTML = `<div class="big">✅</div><h2 class="step-title">تم استلام طلب التعديل</h2><div class="ref">🆔 ${esc(r.ref)}</div>
+    box.innerHTML = `<div class="big">✅</div><h2 class="step-title">${re ? 'تم استلام طلب إعادة القيد' : 'تم استلام طلب التعديل'}</h2><div class="ref">🆔 ${esc(r.ref)}</div>
       <p>سنراجع الطلب ونوافيك بالرد على بريدك المسجّل لدينا.</p>
-      <p>📅 إذا تم القبول، يسري التعديل من <b>${esc(r.effectiveLabel)}</b>، وتُضاف رسوم التعديل (${esc(r.feeLabel)}) على فاتورة ذلك الشهر.</p>
+      <p>${re ? `📅 عند الموافقة تصلك فاتورة العودة (تشمل رسوم إعادة القيد ${esc(r.feeLabel)}) ويبدأ اشتراكك من <b>${esc(r.effectiveLabel)}</b>.` : `📅 إذا تم القبول، يسري التعديل من <b>${esc(r.effectiveLabel)}</b>، وتُضاف رسوم التعديل (${esc(r.feeLabel)}) على فاتورة ذلك الشهر.`}</p>
       <div class="nav" style="justify-content:center"><button type="button" class="btn btn-primary" data-home="1">العودة للخدمات</button></div>`;
     box.classList.remove('hidden');
     box.querySelector('[data-home]').onclick = () => showPanel('services');
