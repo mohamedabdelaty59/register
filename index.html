@@ -1178,7 +1178,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzkCFimBd0xsdMg849yVGgSbTjl_mI60x2cBE4QiO91-sNGD35QuLZp_hxmKE7yZZ-V/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGBYElpJ-cPX15vBjKomvxtsXskqsf1AzLm_lPeS60Djvb9AV9YYGgqAM8diYtvsOi/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -1408,21 +1408,36 @@ function fridayText() {
 /* ── v16.3: التسعير حسب شكل الأيام (الخادم هو المرجع، وهنا عرض تقديري فقط) ── */
 const MIX_DEFAULT = { mixedRate: 250, exemptFrom: 16, groups: [['السبت', 'الإثنين', 'الأربعاء'], ['الأحد', 'الثلاثاء', 'الخميس']] };
 const normDay = x => String(x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+function pkgStdPrice(v) { const m = String(v || '').replace(/,/g, '').match(/(\d+)\D*$/); return m ? Number(m[1]) : 0; }
 function mixInfo(residence, sessions, slot, pricing, stdPrice) {
   const pr = pricing || (CFG && CFG.pricing) || MIX_DEFAULT;
-  const days = DAY_ORDER.filter(d => d !== 'الجمعة' && normDay(String(slot || '')).split(/[\s،,\-–—]+/).indexOf(normDay(d)) > -1);
-  const none = { mixed: false };
-  if (residence === 'خارج مصر' || !sessions || sessions >= pr.exemptFrom || !days.length || /الجمعة/.test(String(slot || ''))) return none;
-  const inGroup = pr.groups.some(g => days.every(d => g.map(normDay).indexOf(normDay(d)) > -1));
-  if (inGroup) return none;
-  return { mixed: true, rate: pr.mixedRate, total: pr.mixedRate * sessions, std: stdPrice || 0, sessions: sessions };
+  const none = { mixed: false, friday: false, priced: false };
+  const s = String(slot || '');
+  if (residence === 'خارج مصر' || !sessions || /موعد خاص/.test(s)) return none;
+  const all = DAY_ORDER.filter(d => normDay(s).split(/[\s،,\-–—]+/).indexOf(normDay(d)) > -1);
+  const days = all.filter(d => d !== 'الجمعة');
+  const friday = all.length > days.length;
+  const mixed = sessions < pr.exemptFrom && days.length > 0 && !pr.groups.some(g => days.every(d => g.map(normDay).indexOf(normDay(d)) > -1));
+  if (!mixed && !friday) return none;
+  const rate = pr.mixedRate, friRate = pr.fridayRate || (CFG && CFG.prices && CFG.prices.friday) || 499, std = stdPrice || 0;
+  if (!friday) return { mixed: true, friday: false, priced: true, rate: rate, total: rate * sessions, std: std, sessions: sessions };
+  const friSessions = Math.round(sessions / all.length), per = mixed ? rate : (std ? std / sessions : null);
+  return { mixed: mixed, friday: true, priced: true, rate: rate, friRate: friRate, friSessions: friSessions, sessions: sessions, std: std,
+           total: per === null ? null : Math.round(friSessions * friRate + (sessions - friSessions) * per) };
+}
+function mixNoteHtml(m) {
+  const n = x => x.toLocaleString('en-US');
+  let h = '';
+  if (m.mixed) h += `⚠️ <b>أيامك تجمع بين مجموعتين</b> (سبت/اثنين/أربع) و(أحد/ثلاثاء/خميس)، فيُحسب سعر الحصة <b>${m.rate} جنيهًا</b>${m.friday ? '' : `: ${m.sessions} حصة × ${m.rate} = <b>${n(m.total)} جنيهًا</b> شهريًا بدل سعر الباقة المعلن. للحصول على السعر المعلن اختر أيامك من مجموعة واحدة.`}`;
+  if (m.friday) h += (h ? '<br>' : '') + `🌙 <b>جدولك يتضمن يوم الجمعة</b>: حصة الجمعة بسعر <b>${m.friRate} جنيهًا</b> ` + (m.friSessions >= m.sessions ? '(وكل حصصك الشهرية في الجمعة)' : `(${m.friSessions} من ${m.sessions} حصة شهريًا)، وباقي الحصص بسعر ${m.mixed ? 'الخلط' : 'باقتك'}`) + (m.total === null ? '.' : ` — الإجمالي الشهري <b>${n(m.total)} جنيهًا</b>.`);
+  return h;
 }
 function updateMixNote() {
   const box = document.getElementById('mixNote'); if (!box) return;
   const res = val('residence'), sessions = sessionsOfPackage(val('package'));
-  const m = mixInfo(res, sessions, document.getElementById('timeSlot').value);
-  if (!m.mixed) { box.classList.add('hidden'); return; }
-  box.innerHTML = `⚠️ <b>أيامك تجمع بين مجموعتين</b> (سبت/اثنين/أربع) و(أحد/ثلاثاء/خميس)، فيُحسب سعر الحصة <b>${m.rate} جنيهًا</b>: ${m.sessions} حصة × ${m.rate} = <b>${m.total.toLocaleString('en-US')} جنيهًا</b> شهريًا بدل سعر الباقة المعلن. للحصول على السعر المعلن اختر أيامك من مجموعة واحدة.`;
+  const m = mixInfo(res, sessions, document.getElementById('timeSlot').value, null, pkgStdPrice(val('package')));
+  if (!m.priced) { box.classList.add('hidden'); return; }
+  box.innerHTML = mixNoteHtml(m);
   box.classList.remove('hidden');
 }
 
@@ -1471,8 +1486,9 @@ function renderSchedule() {
     '<div id="daysBox" class="hidden" style="margin-top:14px"><span class="sch-label">أيام الحلقات <small id="daysHint"></small></span><div class="sch-grid" id="daysGrid"></div></div>';
   }
   const fp = (CFG && CFG.prices && CFG.prices.friday) || 499;
+  const friOpen = lessonSlots().some(s => s.day === 'الجمعة' && s.available);
   const fn = (CFG && CFG.fridayNote) || '';
-  timeList.insertAdjacentHTML('beforeend', `<div class="fri-box"><b>🌙 الجمعة</b><br>الجمعة ليست من المواعيد العادية. يمكنك طلب ساعة خاصة بسعر <b>${fp} ج.م</b> للساعة (يُحاسَب يدويًا مع الإدارة). ${esc(fn)}
+  timeList.insertAdjacentHTML('beforeend', `<div class="fri-box"><b>🌙 الجمعة</b><br>${friOpen ? 'تجد الجمعة ضمن الأيام أعلاه إذا توفّر موعد مناسب (حصة الجمعة بسعر ' + fp + ' ج.م). ولو تحتاج وقتًا آخر، ' : 'الجمعة ليست من المواعيد العادية. '}يمكنك طلب ساعة خاصة بسعر <b>${fp} ج.م</b> للساعة (يُحاسَب يدويًا مع الإدارة). ${esc(fn)}
     <label><input type="checkbox" id="friReq"${friChecked ? ' checked' : ''}> أرغب في موعد خاص يوم الجمعة</label>
     <input type="text" id="friTime" placeholder="الوقت المناسب لك (مثال: 3 م)" maxlength="60" value="${esc(friVal)}" class="${friChecked ? '' : 'hidden'}"></div>
     <div class="tz-note">🕐 جميع المواعيد بتوقيت القاهرة.</div>`);
@@ -1545,7 +1561,7 @@ function buildSummary() {
     ]],
     [4, 'الاشتراك', [
       ['مكان الإقامة', val('residence')], ['الباقة', val('package')], ['الموعد المفضل', val('timeSlot')],
-      ['السعر المحسوب', (() => { const m = mixInfo(val('residence'), sessionsOfPackage(val('package')), val('timeSlot')); return m.mixed ? m.total.toLocaleString('en-US') + ' جنيهًا (أيام مختلطة)' : ''; })()]
+      ['السعر المحسوب', (() => { const m = mixInfo(val('residence'), sessionsOfPackage(val('package')), val('timeSlot'), null, pkgStdPrice(val('package'))); return (m.priced && m.total != null) ? m.total.toLocaleString('en-US') + ' جنيهًا (' + (m.friday ? 'تشمل الجمعة' : 'أيام مختلطة') + ')' : ''; })()]
     ]]
   ];
 
@@ -2278,10 +2294,11 @@ function chgPriceNote() {
   const p = d.packages.find(x => x.sessions === CHG.pkg); if (!p) { box.classList.add('hidden'); return; }
   const slot = chgSlot() || d.schedule;
   const m = mixInfo(d.residence, CHG.pkg, slot, d.pricing, p.price);
-  const priceNow = m.mixed ? m.total : p.price, cur = d.price;
+  const priceNow = (m.priced && m.total != null) ? m.total : p.price, cur = d.price;
   const fmtP = n => n.toLocaleString('en-US') + (d.residence === 'خارج مصر' ? ' $' : ' ج.م');
   const changed = priceNow !== cur;
   box.innerHTML = (m.mixed ? `⚠️ أيامك تجمع بين مجموعتين، فيُحسب سعر الحصة <b>${m.rate} ج.م</b>.<br>` : '') +
+    (m.friday ? `🌙 يتضمن جدولك يوم الجمعة: حصة الجمعة بسعر <b>${m.friRate} ج.م</b>.<br>` : '') +
     `💲 سعر الاشتراك الشهري بعد ${d.mode === 'reinstate' ? 'إعادة القيد' : 'التعديل'}: <b>${fmtP(priceNow)}</b>` + (changed && d.mode !== 'reinstate' ? ` (بدل ${fmtP(cur)})` : '');
   box.classList.remove('hidden');
 }
