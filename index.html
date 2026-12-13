@@ -1288,7 +1288,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycby29Uq7H1CAqOpSHkeeAElAlMNnq32CVgRDyj7Me-SIFWGVkrYPKBiudkTbpTnoNAXT/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwbEa5Gj2csFIl7Xwttnayu2J1iasbK5fiQIAEr8puVysDEbNdUP6pA5I-R9yULAEV4/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -1312,11 +1312,13 @@ const STEP_LABELS = {
   5: 'الإرسال'
 };
 
+// الباقات والأسعار تأتي من شيت «أسعار الباقات» عبر getPublicConfig (CFG.packages) — لا أسعار ثابتة هنا
 /* 🕐 المواعيد: نافذة زمنية + أيام (عدد الأيام = عدد حلقات الباقة ÷ 4 — نفس قاعدة النظام الرئيسي) */
 const DAY_ORDER = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 const WEEKDAYS  = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
 const FALLBACK_SLOTS = [];
 WEEKDAYS.forEach(d => [['6:00 م','7:00 م'],['7:00 م','8:00 م'],['8:00 م','9:00 م']].forEach(t => FALLBACK_SLOTS.push({ day: d, start: t[0], end: t[1], available: true })));
+let cfgTried = false, pendingPkg = 0;   // pendingPkg: باقة مسوّدة تنتظر وصول الأسعار من الشيت
 let CFG = null;   // يأتي من الشيت عبر getPublicConfig
 
 /* 📞 توحيد/تحقق الهاتف — نفس منطق الباك */
@@ -1459,36 +1461,42 @@ function validateStep(stepEl) {
 }
 
 /* ──────────────── الباقات والمواعيد ──────────────── */
+function sessionsWord(n) { return n + (n >= 3 && n <= 10 ? ' حصص' : ' حصة'); }
 function renderPackages(region) {
   if (!region) {
     packageList.innerHTML = '<div class="empty-hint">يرجى اختيار مكان الإقامة لعرض الباقات المتاحة.</div>';
     return;
   }
+  if (!CFG) {
+    packageList.innerHTML = '<div class="empty-hint">' + (cfgTried ? 'تعذّر تحميل الباقات. تحقق من الاتصال وأعد تحميل الصفحة.' : 'جارٍ تحميل الباقات...') + '</div>';
+    return;
+  }
   const isForeign = region === 'خارج مصر';
-  // 🆕 الباقات من الـ API (الشيت الرئيسي)
-  const list = (CFG && CFG.packages && CFG.packages[isForeign ? 'intl' : 'eg']) || [];
+  const list = (CFG.packages && CFG.packages[isForeign ? 'intl' : 'eg']) || [];
   if (!list.length) {
     packageList.innerHTML = '<div class="empty-hint">لا توجد باقات متاحة حاليًا. تواصل مع الإدارة.</div>';
     return;
   }
-  const cur = isForeign ? 'دولارًا' : 'جنيهًا';
-  const curShort = isForeign ? 'دولار' : 'جنيه';
+  const cur = isForeign ? 'دولارًا' : 'جنيهًا', curShort = isForeign ? 'دولار' : 'جنيه';
   const perOf = p => p.sessions ? p.price / p.sessions : 0;
-  const perValues = list.map(perOf).filter(Boolean);
-  const best = perValues.length > 1 ? Math.min.apply(null, perValues) : -1;
+  const best = list.length > 1 ? Math.min.apply(null, list.map(perOf).filter(Boolean)) : -1;
   packageList.innerHTML = '<div class="mini-grid">' + list.map(p => {
-    const per = perOf(p);
-    const priceLabel = Number(p.price).toLocaleString('en-US') + ' ' + cur;
-    const valueStr = p.sessions + ' حصص – ' + priceLabel;
+    const per = perOf(p), priceLabel = Number(p.price).toLocaleString('en-US') + ' ' + cur;
     return `
     <label class="mini-card">
       ${per && per === best ? '<span class="mini-best">أوفر سعر للحصة</span>' : ''}
-      <input type="radio" name="package" value="${esc(valueStr)}" required>
-      <span class="mini-title">${p.sessions} حصص</span>
-      <span class="mini-price">${priceLabel}</span>
-      ${per ? `<span class="mini-per">≈ ${cur === 'دولارًا' ? per.toFixed(1) : Math.round(per)} ${curShort} للحصة</span>` : ''}
-    </label>`;
-  }).join('') + '</div>';
+      <input type="radio" name="package" value="${esc(sessionsWord(p.sessions) + ' – ' + priceLabel)}" required>
+      <span class="mini-title">${esc(sessionsWord(p.sessions))}</span>
+      <span class="mini-price">${esc(priceLabel)}</span>
+      ${per ? `<span class="mini-per">≈ ${isForeign ? per.toFixed(1) : Math.round(per)} ${curShort} للحصة</span>` : ''}
+    </label>`; }).join('') + '</div>';
+}
+/** يعيد اختيار الباقة بعدد الحصص (حتى لو تغيّر سعرها في الشيت منذ حفظ المسوّدة) */
+function selectPackageBySessions(n) {
+  if (!n) return false;
+  const r = [...form.querySelectorAll('input[name=package]')].find(x => sessionsOfPackage(x.value) === n);
+  if (r) r.checked = true;
+  return !!r;
 }
 
 function sessionsOfPackage(v) { const m = String(v || '').match(/\d+/); return m ? Number(m[0]) : 0; }
@@ -1519,12 +1527,12 @@ function fridayText() {
 
 /** يبني القيمة بصيغة النظام الرئيسي */
 /* ── v16.3: التسعير حسب شكل الأيام (الخادم هو المرجع، وهنا عرض تقديري فقط) ── */
-const MIX_DEFAULT = { mixedRate: 250, exemptFrom: 16, groups: [['السبت', 'الإثنين', 'الأربعاء'], ['الأحد', 'الثلاثاء', 'الخميس']] };
 const normDay = x => String(x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 function pkgStdPrice(v) { const m = String(v || '').replace(/,/g, '').match(/(\d+)\D*$/); return m ? Number(m[1]) : 0; }
 function mixInfo(residence, sessions, slot, pricing, stdPrice) {
-  const pr = pricing || (CFG && CFG.pricing) || MIX_DEFAULT;
+  const pr = pricing || (CFG && CFG.pricing);
   const none = { mixed: false, friday: false, priced: false };
+  if (!pr) return none;   // لا إعدادات من الشيت = لا حساب
   const s = String(slot || '');
   if (residence === 'خارج مصر' || !sessions || /موعد خاص/.test(s)) return none;
   const all = DAY_ORDER.filter(d => normDay(s).split(/[\s،,\-–—]+/).indexOf(normDay(d)) > -1);
@@ -1532,7 +1540,8 @@ function mixInfo(residence, sessions, slot, pricing, stdPrice) {
   const friday = all.length > days.length;
   const mixed = sessions < pr.exemptFrom && days.length > 0 && !pr.groups.some(g => days.every(d => g.map(normDay).indexOf(normDay(d)) > -1));
   if (!mixed && !friday) return none;
-  const rate = pr.mixedRate, friRate = pr.fridayRate || (CFG && CFG.prices && CFG.prices.friday) || 499, std = stdPrice || 0;
+  const rate = pr.mixedRate, friRate = pr.fridayRate || (CFG && CFG.prices && CFG.prices.friday) || 0, std = stdPrice || 0;
+  if (friday && !friRate) return none;
   if (!friday) return { mixed: true, friday: false, priced: true, rate: rate, total: rate * sessions, std: std, sessions: sessions };
   const friSessions = Math.round(sessions / all.length), per = mixed ? rate : (std ? std / sessions : null);
   return { mixed: mixed, friday: true, priced: true, rate: rate, friRate: friRate, friSessions: friSessions, sessions: sessions, std: std,
@@ -1598,10 +1607,10 @@ function renderSchedule() {
     }).join('') + '</div>' +
     '<div id="daysBox" class="hidden" style="margin-top:14px"><span class="sch-label">أيام الحلقات <small id="daysHint"></small></span><div class="sch-grid" id="daysGrid"></div></div>';
   }
-  const fp = (CFG && CFG.prices && CFG.prices.friday) || 499;
+  const fp = (CFG && CFG.prices && CFG.prices.friday) || 0;
   const friOpen = lessonSlots().some(s => s.day === 'الجمعة' && s.available);
   const fn = (CFG && CFG.fridayNote) || '';
-  timeList.insertAdjacentHTML('beforeend', `<div class="fri-box"><b>🌙 الجمعة</b><br>${friOpen ? 'تجد الجمعة ضمن الأيام أعلاه إذا توفّر موعد مناسب (حصة الجمعة بسعر ' + fp + ' ج.م). ولو تحتاج وقتًا آخر، ' : 'الجمعة ليست من المواعيد العادية. '}يمكنك طلب ساعة خاصة بسعر <b>${fp} ج.م</b> للساعة (يُحاسَب يدويًا مع الإدارة). ${esc(fn)}
+  timeList.insertAdjacentHTML('beforeend', `<div class="fri-box"><b>🌙 الجمعة</b><br>${friOpen ? 'تجد الجمعة ضمن الأيام أعلاه إذا توفّر موعد مناسب ' + (fp ? '(حصة الجمعة بسعر ' + fp + ' ج.م). ' : '') + 'ولو تحتاج وقتًا آخر، ' : 'الجمعة ليست من المواعيد العادية. '}يمكنك طلب ساعة خاصة${fp ? ' بسعر <b>' + fp + ' ج.م</b> للساعة' : ''} (يُحاسَب يدويًا مع الإدارة). ${esc(fn)}
     <label><input type="checkbox" id="friReq"${friChecked ? ' checked' : ''}> أرغب في موعد خاص يوم الجمعة</label>
     <input type="text" id="friTime" placeholder="الوقت المناسب لك (مثال: 3 م)" maxlength="60" value="${esc(friVal)}" class="${friChecked ? '' : 'hidden'}"></div>
     <div class="tz-note">🕐 جميع المواعيد بتوقيت القاهرة.</div>`);
@@ -1772,7 +1781,7 @@ function restoreDraft() {
     if (data.residence) {
       renderPackages(data.residence);
       renderTimes(data.residence);
-      if (data.package) setFieldValue('package', data.package);
+      if (data.package) { pendingPkg = sessionsOfPackage(data.package); selectPackageBySessions(pendingPkg); }
       if (data.timeSlot) applyScheduleValue(data.timeSlot, data.residence);
     }
     syncSelected(form);
@@ -2160,6 +2169,7 @@ function applyConfig() {
     document.getElementById('bdgLesson').textContent = c.flags.registration ? 'حلقات فردية' : 'مغلق مؤقتًا';
   }
   updateLiveLesson();
+  { const rg = val('residence'); if (rg) { const keep = sessionsOfPackage(val('package')) || pendingPkg; renderPackages(rg); selectPackageBySessions(keep); if (CFG) pendingPkg = 0; syncSelected(form); } }
   renderTimes();
   renderConsult();
   renderCourses();
@@ -2170,6 +2180,7 @@ async function loadConfig() {
     const j = await api('getPublicConfig', {});
     if (j && j.ok) CFG = j.data;
   } catch (_) {}
+  cfgTried = true;
   applyConfig();
 }
 
