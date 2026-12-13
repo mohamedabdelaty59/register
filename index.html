@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التسجيل الإلكتروني | أكاديمية السَّبَّاق لتعليم القرآن الكريم</title>
+<title>التسجيل الإلكتروني | أكاديمية السَّبَّاق لتعليم القرآن الكريم</title><!-- v17 UX -->
 <meta name="description" content="سجّل في حلقات تحفيظ القرآن الكريم عن بُعد مع أكاديمية السَّبَّاق.">
 <meta name="theme-color" content="#39431F">
 <link rel="icon" href="https://lh3.googleusercontent.com/d/1gfHo2u7D7uDZqGs-Ed2sGGJPxlvVvYVb">
@@ -684,6 +684,108 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
 .chg-info .nm{font-size:17px;font-weight:900;color:var(--olive-dark)}
 .chg-note{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#fff8e6;border:1px solid #f0dca0;color:#6b4a00;font-size:13.5px;line-height:1.95}
 .chg-cur{font-size:11.5px;font-weight:800;color:var(--olive);margin-inline-start:6px}
+
+/* ══════════════════════════════════════════════════════════════
+   v17 — طبقة تجربة المستخدم (UX)  — تعديلات تصميم فقط، بدون تغيير منطق التسجيل
+   ══════════════════════════════════════════════════════════════ */
+
+/* 1) داخل أي خدمة: نخفي الهيرو الكبير فيبدأ النموذج من أول الشاشة */
+body.in-panel .hero{display:none}
+body.in-panel main{padding-top:12px}
+body.in-panel .back-svc{margin-top:4px}
+
+/* 2) تركيز مرئي واضح + ضغط الأزرار */
+:focus-visible{outline:3px solid rgba(201,162,39,.6);outline-offset:2px}
+.btn{transition:transform .15s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{box-shadow:0 8px 20px rgba(57,67,31,.22)}
+.btn-primary:hover{box-shadow:0 12px 26px rgba(57,67,31,.28)}
+
+/* 3) الخطوات: خطوط أوضح وعلامة الحفظ بدون تداخل */
+.step-dot .dot-label{font-size:11.5px}
+.progress-row{height:auto;text-align:center;margin:-2px 0 8px}
+.saved-pill{position:static;display:inline-block;top:auto;margin:0}
+@media(max-width:520px){
+  .stepper{flex-wrap:nowrap;gap:2px;justify-content:space-between}
+  .step-dot{min-width:0;flex:1}
+  .step-dot:not(.active) .dot-label{display:none}
+  .step-dot.active .dot-label{font-size:11.5px}
+}
+
+/* 4) شريط الأزرار الثابت أسفل الشاشة + السعر الحي */
+.card{overflow:clip}
+#navBar{align-items:center;gap:10px}
+#navBar .btn{min-height:48px;border-radius:14px;padding-inline:20px}
+.nav-price{flex:1;min-width:0;text-align:center;line-height:1.25;animation:fade .3s ease}
+.nav-price .np-l{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-price .np-v{display:block;font-size:16.5px;font-weight:800;color:var(--olive-dark)}
+@media(max-width:380px){#navBar .btn{padding-inline:14px}.nav-price .np-v{font-size:15px}}
+
+/* 5) الباقات: سعر الحصة + أوفر خيار */
+.mini-card{position:relative}
+.mini-per{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:500}
+.mini-best{position:absolute;top:-10px;inset-inline-start:12px;background:var(--gold);color:#2b2200;
+  font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:99px;box-shadow:0 4px 10px rgba(201,162,39,.35)}
+.mini-card.selected{animation:v17pop .24s ease}
+@keyframes v17pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+/* 6) تأكيد صحة الحقول بعلامة خفيفة */
+.field input:not([type=checkbox]):not([type=radio]):not(:placeholder-shown):valid,
+.field textarea:not(:placeholder-shown):valid{
+  border-color:#a9cdb3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E7D4F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 14px center;background-size:17px;padding-inline-start:40px}
+.field input[dir=ltr]:not(:placeholder-shown):valid{background-position:right 14px center}
+
+/* 7) الضوابط في قائمة قابلة للطي */
+details.terms{padding:0}
+details.terms>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:14px 18px;font-weight:800;color:var(--olive-dark);font-size:14.5px}
+details.terms>summary::-webkit-details-marker{display:none}
+details.terms>summary small{font-weight:500;color:var(--muted)}
+details.terms>summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+details.terms[open]>summary::after{transform:rotate(180deg)}
+details.terms>ul{padding:0 18px 16px;padding-inline-start:38px;margin:0}
+
+/* 8) الصفحة الرئيسية: أكثر إحكامًا + مؤشر توفر المواعيد + كيف يعمل */
+.svc-live{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;font-size:12px;font-weight:700;color:var(--ok)}
+.svc-live::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:v17pulse 1.8s infinite}
+.svc-live.warn{color:#9a6a00}
+@keyframes v17pulse{0%{box-shadow:0 0 0 0 rgba(46,125,79,.45)}70%{box-shadow:0 0 0 8px rgba(46,125,79,0)}100%{box-shadow:0 0 0 0 rgba(46,125,79,0)}}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 8px;padding:18px;background:#fff;border:1px solid #e7e5da;border-radius:20px}
+.how-step{display:flex;align-items:center;gap:11px}
+.how-step b{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--olive);color:#fff;font-size:15px}
+.how-step span{font-weight:800;font-size:14px;color:var(--olive-dark);line-height:1.35}
+.how-step small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+@media(max-width:640px){
+  .hero{padding:20px 0 6px}
+  .hero-logo{width:70px;height:70px;margin-bottom:16px}
+  .hero h1{font-size:26px;margin-bottom:6px}
+  .hero p,.hero .ornament,.hero .chips{display:none}
+  .hadith{font-size:15.5px;margin-top:6px}
+  .track-link{margin-top:10px}
+  .svc-wrap{padding-top:12px}
+  .svc-wrap h2{font-size:22px;margin-bottom:4px}
+  .svc-sub{margin-bottom:14px}
+  .svc-grid{gap:10px}
+  .svc-card{min-height:0;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:3px;align-items:center;padding:15px 16px}
+  .svc-card .svc-ico{grid-row:1 / span 3;align-self:start}
+  .svc-card h3,.svc-card p,.svc-card .svc-badge,.svc-card .svc-go{grid-column:2}
+  .svc-card h3{font-size:16.5px;margin:0}
+  .svc-card p{font-size:13px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .svc-card .svc-go{border-top:0;padding-top:2px;margin-top:0;font-size:13px}
+  .how{grid-template-columns:1fr;gap:10px;padding:14px 16px}
+}
+
+/* 9) شاشة النجاح: علامة تُرسم + احتفال خفيف */
+#successArea{position:relative;overflow:hidden}
+.success .tick{animation:v17tick .55s cubic-bezier(.2,1.4,.4,1) both}
+.success .tick svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:v17draw .5s .25s ease forwards}
+@keyframes v17tick{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes v17draw{to{stroke-dashoffset:0}}
+.cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;opacity:0;animation:v17fall 2.4s ease-out forwards;pointer-events:none}
+@keyframes v17fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),420px) rotate(var(--rot))}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.success .tick,.success .tick svg path{animation:none;stroke-dashoffset:0}.svc-live::before{animation:none}}
 </style>
 </head>
 <body>
@@ -725,7 +827,7 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
     <h2>اختر الخدمة التي تحتاجها</h2>
     <p class="svc-sub">كل الخدمات من مكان واحد، وجميع المواعيد بتوقيت القاهرة.</p>
     <div class="svc-grid">
-      <button type="button" class="svc-card" data-go="lesson"><span class="svc-ico">📖</span><h3>تسجيل طالب في الحلقات</h3><p>حلقات فردية عن بُعد (ساعة لكل طالب) بمواعيد تختارها من المتاح.</p><span class="svc-badge" id="bdgLesson">حلقات فردية</span><span class="svc-go">ابدأ التسجيل ←</span></button>
+      <button type="button" class="svc-card" data-go="lesson"><span class="svc-ico">📖</span><h3>تسجيل طالب في الحلقات</h3><p>حلقات فردية عن بُعد (ساعة لكل طالب) بمواعيد تختارها من المتاح.</p><span class="svc-badge" id="bdgLesson">حلقات فردية</span><span class="svc-live hidden" id="liveLesson"></span><span class="svc-go">ابدأ التسجيل ←</span></button>
       <button type="button" class="svc-card" data-go="consult"><span class="svc-ico">🎙️</span><h3>حجز استشارة</h3><p>جلسة استشارية مدتها ساعة عبر Zoom مع الأكاديمية.</p><span class="svc-badge" id="bdgConsult">ساعة · Zoom</span><span class="svc-go">احجز موعدك ←</span></button>
       <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
     </div>
@@ -739,6 +841,12 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
       <span class="qb-txt"><b>لا تعرف أي كورس يناسبك؟</b><small>جرّب «بوصلتك التربوية»: 6 مواقف قصيرة في دقيقة واحدة</small></span>
       <span class="qb-go">←</span>
     </button>
+    <div class="how" aria-label="كيف يعمل التسجيل">
+      <div class="how-step"><b>١</b><span>سجّل بياناتك<small>٥ خطوات قصيرة</small></span></div>
+      <div class="how-step"><b>٢</b><span>نؤكد لك المقعد<small>نراجع الطلب ونتواصل معك</small></span></div>
+      <div class="how-step"><b>٣</b><span>تبدأ الحلقة<small>بعد التفعيل وإتمام السداد</small></span></div>
+    </div>
+
   </section>
   
   <button type="button" class="back-svc hidden" id="backSvc">← كل الخدمات</button>
@@ -977,7 +1085,8 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
           <h2 class="step-title">قبل بدء الرحلة التعليمية</h2>
           <p class="step-sub">حرصًا على جودة العملية التعليمية، نرجو الاطلاع على الضوابط التالية والموافقة عليها.</p>
 
-          <div class="terms">
+          <details class="terms" id="termsAcc">
+            <summary><span>📋 ضوابط الحلقات <small>(٩ بنود)</small></span></summary>
             <ul>
               <li>توفير اتصال إنترنت مناسب ومستقر أثناء الحلقة.</li>
               <li>توفير مكان هادئ ومناسب للطالب أثناء تواجده في الحلقة.</li>
@@ -989,7 +1098,7 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
               <li>إمكانية التواصل مع الإدارة عند وجود مشكلة تعليمية أو تربوية.</li>
               <li>الالتزام بسداد قيمة الاشتراك وفق آلية الدفع المعتمدة.</li>
             </ul>
-          </div>
+          </details>
 
           <div class="summary" id="summaryBox"></div>
 
@@ -1021,6 +1130,7 @@ button.sch-chip:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-thr
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             السابق
           </button>
+          <div class="nav-price hidden" id="navPrice" aria-live="polite"></div>
           <button type="button" class="btn btn-primary" id="nextBtn">
             التالي
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1293,6 +1403,7 @@ function showStep(scroll = true) {
 
   if (state.step === 5) buildSummary();
   saveDraft();
+  updateNavPrice();
 
   if (scroll) window.scrollTo({ top: document.getElementById('regCard').offsetTop - 80, behavior: 'smooth' });
   const firstInput = form.querySelector(`.step[data-step="${state.step}"] input:not([type=radio]):not([type=checkbox]), .step[data-step="${state.step}"] select`);
@@ -1370,12 +1481,19 @@ function renderPackages(region) {
     return;
   }
   const list = PACKAGES[region] || [];
-  packageList.innerHTML = '<div class="mini-grid">' + list.map(p => `
+  const perOf = p => { const n = Number(String(p.price).replace(/[^\d.]/g, '')), s = sessionsOfPackage(p.title); return s ? n / s : 0; };
+  const best = list.length > 1 ? Math.min.apply(null, list.map(perOf)) : -1;
+  const cur = /دولار/.test((list[0] || {}).price || '') ? 'دولار' : 'جنيهًا';
+  packageList.innerHTML = '<div class="mini-grid">' + list.map(p => {
+    const per = perOf(p);
+    return `
     <label class="mini-card">
+      ${per && per === best ? '<span class="mini-best">أوفر سعر للحصة</span>' : ''}
       <input type="radio" name="package" value="${p.value}" required>
       <span class="mini-title">${p.title}</span>
       <span class="mini-price">${p.price}</span>
-    </label>`).join('') + '</div>';
+      ${per ? `<span class="mini-per">≈ ${cur === 'دولار' ? per.toFixed(1) : Math.round(per)} ${cur} للحصة</span>` : ''}
+    </label>`; }).join('') + '</div>';
 }
 
 function sessionsOfPackage(v) { const m = String(v || '').match(/\d+/); return m ? Number(m[0]) : 0; }
@@ -1996,6 +2114,7 @@ function showPanel(name, noScroll) {
   const target = PANELS[name] || 'services';
   document.getElementById(target).classList.remove('hidden');
   document.getElementById('backSvc').classList.toggle('hidden', target === 'services');
+  document.body.classList.toggle('in-panel', target !== 'services');
   if (target === 'quizCard') quizReset();
   if (target === 'changeCard') chgReset();
   svcStart = Date.now();
@@ -2045,6 +2164,7 @@ function applyConfig() {
     document.getElementById('bdgCourse').textContent = c.flags.courses ? (c.courses.length ? c.courses.length + ' كورس متاح' : 'لأولياء الأمور') : 'مغلق مؤقتًا';
     document.getElementById('bdgLesson').textContent = c.flags.registration ? 'حلقات فردية' : 'مغلق مؤقتًا';
   }
+  updateLiveLesson();
   renderTimes();
   renderConsult();
   renderCourses();
@@ -2405,6 +2525,66 @@ document.querySelectorAll('.logo-wrap img').forEach(img => {
   const hv = (location.hash || '').replace('#', '');
   showPanel(PANELS[hv] ? hv : 'services', true);
   loadConfig();
+})();
+
+/* ══════════════ v17 — تحسينات التجربة (لا تغيّر منطق التسجيل) ══════════════ */
+
+/* السعر الحي في شريط الأزرار */
+function updateNavPrice() {
+  const box = document.getElementById('navPrice'); if (!box) return;
+  const chk = form.querySelector('input[name=package]:checked');
+  if (!chk) { box.classList.add('hidden'); return; }
+  const sessions = sessionsOfPackage(chk.value);
+  const slotEl = document.getElementById('timeSlot');
+  const lbl = chk.closest('label'), pe = lbl && lbl.querySelector('.mini-price');
+  let main = pe ? pe.textContent.trim() : '', note = '';
+  try {
+    const m = mixInfo(val('residence'), sessions, slotEl ? slotEl.value : '', null, pkgStdPrice(chk.value));
+    if (m.priced && m.total != null) { main = m.total.toLocaleString('en-US') + ' جنيهًا'; note = m.friday ? 'تشمل الجمعة' : 'أيام مختلطة'; }
+  } catch (_) {}
+  box.innerHTML = '<span class="np-l">الاشتراك الشهري' + (note ? ' · ' + note : '') + '</span><span class="np-v">' + main + '</span>';
+  box.classList.remove('hidden');
+}
+form.addEventListener('change', () => setTimeout(updateNavPrice, 0));
+form.addEventListener('click', () => setTimeout(updateNavPrice, 0));
+
+/* مؤشر توفر المواعيد على بطاقة الحلقات */
+function updateLiveLesson() {
+  const el = document.getElementById('liveLesson'); if (!el) return;
+  if (!CFG || !CFG.lessonSlots || (CFG.flags && CFG.flags.registration === false)) { el.classList.add('hidden'); return; }
+  const n = CFG.lessonSlots.filter(s => s.available).length;
+  el.classList.remove('hidden');
+  el.classList.toggle('warn', n === 0);
+  el.textContent = n > 0 ? n + ' موعد متاح' : 'اكتمل العدد حاليًا';
+}
+
+/* الضوابط: مفتوحة على الشاشات الكبيرة ومطويّة على الموبايل */
+(function () {
+  const d = document.getElementById('termsAcc');
+  if (d && window.matchMedia('(min-width:641px)').matches) d.open = true;
+})();
+
+/* احتفال خفيف عند نجاح الإرسال */
+(function () {
+  const area = document.getElementById('successArea'); if (!area) return;
+  let fired = false;
+  new MutationObserver(() => {
+    if (area.classList.contains('hidden')) { fired = false; return; }
+    if (fired) return; fired = true;
+    try { if (navigator.vibrate) navigator.vibrate([18, 40, 18]); } catch (_) {}
+    if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const colors = ['#5C6B3C', '#C9A227', '#7C8B57', '#E2C766', '#39431F'];
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('i'); s.className = 'cf';
+      s.style.left = (8 + Math.random() * 84) + '%';
+      s.style.background = colors[i % colors.length];
+      s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+      s.style.animationDelay = (Math.random() * 0.5) + 's';
+      area.appendChild(s);
+      setTimeout(() => s.remove(), 3200);
+    }
+  }).observe(area, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
