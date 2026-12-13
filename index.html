@@ -1288,7 +1288,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyGxfKrRePlLm3jwPOjUij8vjVTDNwbEzmM8BKCgO8KHFW_CbHw8yn80NFePYsVYwtB/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyZdlts5ZDCgfZ_XAV83Xi7bx8kIkinlwz-l_jg7Gk0ZdSFNZHqIyXvcudkM2kG4xM/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -1310,22 +1310,6 @@ const STEP_LABELS = {
   3: 'المستوى',
   4: 'الباقة',
   5: 'الإرسال'
-};
-
-const PACKAGES = {
-  'داخل مصر': [
-    { value: '4 حصص – 840 جنيهًا',   title: '4 حصص',   price: '840 جنيهًا' },
-    { value: '8 حصص – 960 جنيهًا',   title: '8 حصص',   price: '960 جنيهًا' },
-    { value: '12 حصة – 1390 جنيهًا', title: '12 حصة',  price: '1,390 جنيهًا' },
-    { value: '16 حصة – 1760 جنيهًا', title: '16 حصة',  price: '1,760 جنيهًا' }
-  ],
-  'خارج مصر': [
-    { value: '4 حصص – 40 دولارًا',    title: '4 حصص',  price: '40 دولارًا' },
-    { value: '8 حصص – 72 دولارًا',    title: '8 حصص',  price: '72 دولارًا' },
-    { value: '12 حصة – 96 دولارًا',   title: '12 حصة', price: '96 دولارًا' },
-    { value: '16 حصة – 120 دولارًا',  title: '16 حصة', price: '120 دولارًا' },
-    { value: '20 حصة – 159 دولارًا',  title: '20 حصة', price: '159 دولارًا' }
-  ]
 };
 
 /* 🕐 المواعيد: نافذة زمنية + أيام (عدد الأيام = عدد حلقات الباقة ÷ 4 — نفس قاعدة النظام الرئيسي) */
@@ -1480,20 +1464,31 @@ function renderPackages(region) {
     packageList.innerHTML = '<div class="empty-hint">يرجى اختيار مكان الإقامة لعرض الباقات المتاحة.</div>';
     return;
   }
-  const list = PACKAGES[region] || [];
-  const perOf = p => { const n = Number(String(p.price).replace(/[^\d.]/g, '')), s = sessionsOfPackage(p.title); return s ? n / s : 0; };
-  const best = list.length > 1 ? Math.min.apply(null, list.map(perOf)) : -1;
-  const cur = /دولار/.test((list[0] || {}).price || '') ? 'دولار' : 'جنيهًا';
+  const isForeign = region === 'خارج مصر';
+  // 🆕 الباقات من الـ API (الشيت الرئيسي)
+  const list = (CFG && CFG.packages && CFG.packages[isForeign ? 'intl' : 'eg']) || [];
+  if (!list.length) {
+    packageList.innerHTML = '<div class="empty-hint">لا توجد باقات متاحة حاليًا. تواصل مع الإدارة.</div>';
+    return;
+  }
+  const cur = isForeign ? 'دولارًا' : 'جنيهًا';
+  const curShort = isForeign ? 'دولار' : 'جنيه';
+  const perOf = p => p.sessions ? p.price / p.sessions : 0;
+  const perValues = list.map(perOf).filter(Boolean);
+  const best = perValues.length > 1 ? Math.min.apply(null, perValues) : -1;
   packageList.innerHTML = '<div class="mini-grid">' + list.map(p => {
     const per = perOf(p);
+    const priceLabel = Number(p.price).toLocaleString('en-US') + ' ' + cur;
+    const valueStr = p.sessions + ' حصص – ' + priceLabel;
     return `
     <label class="mini-card">
       ${per && per === best ? '<span class="mini-best">أوفر سعر للحصة</span>' : ''}
-      <input type="radio" name="package" value="${p.value}" required>
-      <span class="mini-title">${p.title}</span>
-      <span class="mini-price">${p.price}</span>
-      ${per ? `<span class="mini-per">≈ ${cur === 'دولار' ? per.toFixed(1) : Math.round(per)} ${cur} للحصة</span>` : ''}
-    </label>`; }).join('') + '</div>';
+      <input type="radio" name="package" value="${esc(valueStr)}" required>
+      <span class="mini-title">${p.sessions} حصص</span>
+      <span class="mini-price">${priceLabel}</span>
+      ${per ? `<span class="mini-per">≈ ${cur === 'دولارًا' ? per.toFixed(1) : Math.round(per)} ${curShort} للحصة</span>` : ''}
+    </label>`;
+  }).join('') + '</div>';
 }
 
 function sessionsOfPackage(v) { const m = String(v || '').match(/\d+/); return m ? Number(m[0]) : 0; }
