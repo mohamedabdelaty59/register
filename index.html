@@ -1333,7 +1333,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzMAlENL6ASNoQpxzMBQLqbVdJSkYbiEuU018QDs7hYZ039Od51vHd65np7eWAv3Di-/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzbF5E96EBUA8Q2tpikkzI0646V7o3r_djx1boACd6FLB03TPtDqm-2UPfpCmMtehbY/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -2187,7 +2187,7 @@ function renderNews(list) {
     bar.className = 'news t-' + n.type;
     tx.style.opacity = 0;
     setTimeout(() => {
-      tx.innerHTML = n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.text)}</a>` : esc(n.text);
+      tx.innerHTML = n.link ? `<a href="${esc(n.link)}" data-adtitle="${esc(n.text)}" target="_blank" rel="noopener">${esc(n.text)}</a>` : esc(n.text);
       tx.style.opacity = 1;
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i % list.length));
       i++;
@@ -2298,7 +2298,17 @@ document.getElementById('consultSubmit').addEventListener('click', async () => {
 
 /* ─── الكورسات ─── */
 let courseSel = '';
-let wantCourseAuto = false, wantCourseFocus = false;   // فتح من زر «سجّل الآن»: اختيار الكورس تلقائيًا (لو كورس واحد متاح) والنزول لحقول التسجيل
+let wantCourseAuto = false, wantCourseFocus = false, wantCourseTitle = '';   // فتح من زر «سجّل الآن»: اختيار الكورس تلقائيًا (لو كورس واحد متاح) والنزول لحقول التسجيل
+/** مطابقة عنوان الإعلان مع عنوان الكورس (تجاهل التشكيل وفروق الألف والياء والتاء المربوطة وكلمة «كورس») — تُرجع كورسًا واحدًا فقط عند التطابق */
+function normAr(t) {
+  return String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(w => w !== 'كورس' && w !== 'دوره').join(' ').toLowerCase();
+}
+function matchCourseByTitle(list, title) {
+  const a = normAr(title); if (!a) return null;
+  const hits = list.filter(k => { const b = normAr(k.title); return b && (a.includes(b) || b.includes(a)); });
+  return hits.length === 1 ? hits[0] : null;
+}
 function renderCourses() {
   const box = document.getElementById('courseList'), c = CFG;
   document.getElementById('courseClosed').classList.toggle('hidden', !(c && c.flags.courses === false));
@@ -2308,6 +2318,8 @@ function renderCourses() {
     wantCourseAuto = false;
     const avail = c.courses.filter(k => k.left > 0);
     if (!courseSel && avail.length === 1) courseSel = avail[0].id;
+    else if (!courseSel && wantCourseTitle) { const m = matchCourseByTitle(avail, wantCourseTitle); if (m) courseSel = m.id; }
+    wantCourseTitle = '';
   }
   if (!c.courses.length) { box.innerHTML = '<div class="empty-hint">لا توجد كورسات مفتوحة للتسجيل حاليًا. تابع الإعلانات.</div>'; document.getElementById('courseFields').classList.add('hidden'); return; }
   box.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + c.courses.map(k => {
@@ -2671,7 +2683,7 @@ function postersItems() {
   if (!CFG) return out;
   (CFG.courses || []).forEach(k => { if (k.img) out.push({ kind: 'course', img: k.img, title: k.title, id: k.id, left: k.left, price: k.price, startDate: k.startDate }); });
   (CFG.imageAds || []).forEach(a => { if (a.image) out.push({ kind: 'ad', img: a.image, title: a.title, desc: a.desc, btnText: a.btnText, btnLink: a.btnLink }); });
-  return out.slice(0, 10);
+  return out.slice(0, 14);
 }
 function renderPosters() {
   const items = postersItems(), sig = JSON.stringify(items);
@@ -2687,7 +2699,7 @@ function renderPosters() {
       cta = `<button type="button" class="poster-cta" data-i="${i}"${full ? ' disabled' : ''}>${full ? 'اكتمل العدد' : 'سجّل الآن ←'}</button>`;
     } else {
       if (p.desc) meta = `<div class="poster-meta">${esc(p.desc)}</div>`;
-      if (p.btnLink) cta = `<a class="poster-cta" href="${esc(p.btnLink)}" target="_blank" rel="noopener">${esc(p.btnText || 'التفاصيل')} ←</a>`;
+      if (p.btnLink) cta = `<a class="poster-cta" href="${esc(p.btnLink)}" data-adtitle="${esc(p.title)}" target="_blank" rel="noopener">${esc(p.btnText || 'التفاصيل')} ←</a>`;
     }
     return `<article class="poster"><button type="button" class="poster-img" data-z="${i}" aria-label="تكبير الصورة"><img src="${esc(p.img)}" alt="${esc(p.title)}" ${i === 0 ? '' : 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer">${p.kind === 'course' ? '<span class="poster-tag">كورس</span>' : ''}</button>
       ${(p.title || meta || cta) ? `<div class="poster-body">${p.title ? `<div class="poster-title">${esc(p.title)}</div>` : ''}${meta}${cta}</div>` : ''}</article>`;
@@ -2764,13 +2776,14 @@ function internalTarget(href) {
   } catch (_) { return null; }
 }
 function openInternal(t) {
-  if (t.name === 'course') { if (t.arg) courseSel = t.arg; else wantCourseAuto = true; wantCourseFocus = true; }
+  if (t.name === 'course') { if (t.arg) courseSel = t.arg; else { wantCourseAuto = true; wantCourseTitle = t.title || ''; } wantCourseFocus = true; }
   showPanel(t.name);
   if (t.name === 'course') renderCourses();
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
   const t = internalTarget(a.getAttribute('href')); if (!t) return;
+  t.title = a.dataset.adtitle || '';
   e.preventDefault(); e.stopPropagation(); openInternal(t);
 }, true);
 
