@@ -865,7 +865,7 @@ details.terms>ul{padding:0 18px 16px;padding-inline-start:38px;margin:0}
       <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
     </div>
     <section class="posters hidden" id="posters" aria-label="إعلانات الكورسات">
-      <div class="posters-head"><h3>جديد الأكاديمية</h3><small>اسحب لمشاهدة المزيد</small></div>
+      <div class="posters-head"><h3>✨ جديد الأكاديمية</h3><small>اسحب لمشاهدة المزيد</small></div>
       <button type="button" class="posters-nav prev" id="postersPrev" aria-label="السابق">›</button>
       <button type="button" class="posters-nav next" id="postersNext" aria-label="التالي">‹</button>
       <div class="posters-track" id="postersTrack"></div>
@@ -2298,10 +2298,17 @@ document.getElementById('consultSubmit').addEventListener('click', async () => {
 
 /* ─── الكورسات ─── */
 let courseSel = '';
+let wantCourseAuto = false, wantCourseFocus = false;   // فتح من زر «سجّل الآن»: اختيار الكورس تلقائيًا (لو كورس واحد متاح) والنزول لحقول التسجيل
 function renderCourses() {
   const box = document.getElementById('courseList'), c = CFG;
   document.getElementById('courseClosed').classList.toggle('hidden', !(c && c.flags.courses === false));
   if (!c) { box.innerHTML = '<div class="empty-hint">تعذّر تحميل الكورسات. أعد تحميل الصفحة.</div>'; return; }
+  if (courseSel && !c.courses.some(k => k.id === courseSel && k.left > 0)) courseSel = '';   // كورس محذوف أو مكتمل
+  if (wantCourseAuto) {
+    wantCourseAuto = false;
+    const avail = c.courses.filter(k => k.left > 0);
+    if (!courseSel && avail.length === 1) courseSel = avail[0].id;
+  }
   if (!c.courses.length) { box.innerHTML = '<div class="empty-hint">لا توجد كورسات مفتوحة للتسجيل حاليًا. تابع الإعلانات.</div>'; document.getElementById('courseFields').classList.add('hidden'); return; }
   box.innerHTML = '<div class="mini-grid" style="grid-template-columns:1fr">' + c.courses.map(k => {
     const when = [k.day ? 'كل ' + k.day : '', k.start ? 'من ' + k.start + ' إلى ' + k.end : '', k.startDate ? 'تبدأ ' + k.startDate : ''].filter(Boolean).join(' — ');
@@ -2312,6 +2319,10 @@ function renderCourses() {
       <span class="crs-meta"><b>${esc(money(k.price))}</b> · ${full ? '<span style="color:var(--err)">اكتمل العدد</span>' : 'متبقٍ ' + k.left + ' مقعد'}</span></label>`;
   }).join('') + '</div>';
   document.getElementById('courseFields').classList.toggle('hidden', !courseSel);
+  if (wantCourseFocus && courseSel) {
+    wantCourseFocus = false;
+    setTimeout(() => document.getElementById('courseFields').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  }
 }
 document.getElementById('courseList').addEventListener('change', (e) => {
   if (e.target.name !== 'course') return;
@@ -2576,7 +2587,7 @@ document.querySelectorAll('.logo-wrap img').forEach(img => {
   renderTimes();
   const hm = (location.hash || '').replace('#', '').split('=');
   const hv = hm[0];
-  if (hv === 'course' && hm[1]) courseSel = decodeURIComponent(hm[1]);
+  if (hv === 'course') { if (hm[1]) courseSel = decodeURIComponent(hm[1]); else wantCourseAuto = true; wantCourseFocus = true; }
   showPanel(PANELS[hv] ? hv : 'services', true);
   loadConfig();
 })();
@@ -2652,7 +2663,7 @@ function closeLightbox() { document.getElementById('lb').classList.add('hidden')
 document.getElementById('lbX').addEventListener('click', closeLightbox);
 document.getElementById('lb').addEventListener('click', (e) => { if (e.target.id === 'lb') closeLightbox(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
-function goCourse(id) { courseSel = id; showPanel('course'); renderCourses(); }
+function goCourse(id) { courseSel = id; wantCourseFocus = true; showPanel('course'); renderCourses(); }
 
 const PST = { items: [], sig: '', timer: null, hold: false };
 function postersItems() {
@@ -2753,7 +2764,7 @@ function internalTarget(href) {
   } catch (_) { return null; }
 }
 function openInternal(t) {
-  if (t.name === 'course' && t.arg) courseSel = t.arg;
+  if (t.name === 'course') { if (t.arg) courseSel = t.arg; else wantCourseAuto = true; wantCourseFocus = true; }
   showPanel(t.name);
   if (t.name === 'course') renderCourses();
 }
@@ -2762,6 +2773,9 @@ document.addEventListener('click', (e) => {
   const t = internalTarget(a.getAttribute('href')); if (!t) return;
   e.preventDefault(); e.stopPropagation(); openInternal(t);
 }, true);
+
+/* علامة ✓ تظهر فقط بعد الكتابة: الحقول بلا placeholder كانت تظهر عليها وهي فاضية */
+document.querySelectorAll('.field input:not([placeholder]):not([type=checkbox]):not([type=radio]):not([type=hidden]), .field textarea:not([placeholder])').forEach(el => el.setAttribute('placeholder', ' '));
 </script>
 </body>
 </html>
