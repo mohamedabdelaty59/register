@@ -865,7 +865,7 @@ details.terms>ul{padding:0 18px 16px;padding-inline-start:38px;margin:0}
       <button type="button" class="svc-card" data-go="course"><span class="svc-ico">🎓</span><h3>الكورسات التدريبية</h3><p>دورات لأولياء الأمور بمواعيد ثابتة، والسداد بالتحويل.</p><span class="svc-badge" id="bdgCourse">لأولياء الأمور</span><span class="svc-go">استعرض الكورسات ←</span></button>
     </div>
     <section class="posters hidden" id="posters" aria-label="إعلانات الكورسات">
-      <div class="posters-head"><h3>✨ جديد الأكاديمية</h3><small>اسحب لمشاهدة المزيد</small></div>
+      <div class="posters-head"><h3>جديد الأكاديمية</h3><small>اسحب لمشاهدة المزيد</small></div>
       <button type="button" class="posters-nav prev" id="postersPrev" aria-label="السابق">›</button>
       <button type="button" class="posters-nav next" id="postersNext" aria-label="التالي">‹</button>
       <div class="posters-track" id="postersTrack"></div>
@@ -1333,7 +1333,7 @@ const LOGO_CANDIDATES = [
 const LOGO_URL = LOGO_CANDIDATES[0];
 
 // رابط Google Apps Script
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyP9129TGMia4zGY5f-Pqhs-eKLAtCYTF6dRacuC91XwB5ph9x7eYPNT235znjyn8Gh/exec';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzMAlENL6ASNoQpxzMBQLqbVdJSkYbiEuU018QDs7hYZ039Od51vHd65np7eWAv3Di-/exec';
 
 // تأثير التمرير للشريط العلوي — موجود مرة واحدة فقط
 (function(){
@@ -2574,7 +2574,9 @@ document.querySelectorAll('.logo-wrap img').forEach(img => {
 
   showStep(false);
   renderTimes();
-  const hv = (location.hash || '').replace('#', '');
+  const hm = (location.hash || '').replace('#', '').split('=');
+  const hv = hm[0];
+  if (hv === 'course' && hm[1]) courseSel = decodeURIComponent(hm[1]);
   showPanel(PANELS[hv] ? hv : 'services', true);
   loadConfig();
 })();
@@ -2736,6 +2738,30 @@ function postersAuto() {
     else { const dots = document.getElementById('postersDots'); if (dots.lastChild) dots.removeChild(dots.lastChild); syncPosterDots(); }
   }, true);
 })();
+
+/* ═══ v17.2.1 — روابط الأزرار الداخلية: «سجّل الآن» تفتح النموذج داخل الصفحة بدل فتح الرابط ═══ */
+/* يقبل في عمود «زر رابط»/«رابط»: #course أو #lesson أو #consult أو #quiz أو #change أو #course=C-001 (يختار الكورس)،
+   وكذلك رابط الصفحة نفسها بأي من هذه الـhash (مثل https://mohamedabdelaty59.github.io/register/#course) */
+function internalTarget(href) {
+  try {
+    const u = new URL(href, location.href);
+    const norm = p => p.replace(/index\.html$/i, '').replace(/\/+$/, '');
+    const same = u.origin === location.origin && norm(u.pathname) === norm(location.pathname);
+    if (!same) return null;
+    const hm = u.hash.replace('#', '').split('=');
+    return PANELS[hm[0]] ? { name: hm[0], arg: hm[1] ? decodeURIComponent(hm[1]) : '' } : null;
+  } catch (_) { return null; }
+}
+function openInternal(t) {
+  if (t.name === 'course' && t.arg) courseSel = t.arg;
+  showPanel(t.name);
+  if (t.name === 'course') renderCourses();
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  const t = internalTarget(a.getAttribute('href')); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); openInternal(t);
+}, true);
 </script>
 </body>
 </html>
